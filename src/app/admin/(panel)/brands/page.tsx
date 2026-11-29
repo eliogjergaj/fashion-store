@@ -1,0 +1,37 @@
+import { requireAdmin } from "@/lib/auth";
+import { adminTaxonomy } from "@/lib/data/admin";
+import { PageHeader } from "@/components/admin/shell";
+import { EntityManager } from "@/components/admin/entity-manager";
+import { deleteBrand, saveBrand } from "../../actions";
+
+export default async function BrandsAdminPage() {
+  const { supabase } = await requireAdmin();
+  const { brands } = await adminTaxonomy(supabase);
+  return (
+    <>
+      <PageHeader title="Markat" description="Markat “Featured” shfaqen në seksionin Featured Brands të faqes kryesore." />
+      <EntityManager
+        title="Markë"
+        rows={brands}
+        columns={[
+          { key: "name", label: "Emri" },
+          { key: "logoUrl", label: "Logo", kind: "image" },
+          { key: "slug", label: "Slug", kind: "muted" },
+          { key: "isFeatured", label: "Featured", kind: "bool" },
+          { key: "sortOrder", label: "Renditja" },
+        ]}
+        fields={[
+          { name: "name", label: "Emri", type: "text" },
+          { name: "slug", label: "Slug", type: "slug", from: "name", hint: "/brands/slug" },
+          { name: "description", label: "Përshkrimi", type: "textarea" },
+          { name: "logoUrl", label: "Logo (opsionale)", type: "image", folder: "brands", aspect: "aspect-[2/1]", hint: "PNG me sfond transparent. Pa logo shfaqet emri." },
+          { name: "isFeatured", label: "Featured në faqen kryesore", type: "checkbox" },
+          { name: "sortOrder", label: "Renditja", type: "number" },
+        ]}
+        empty={{ name: "", slug: "", description: "", logoUrl: "", isFeatured: false, sortOrder: 0 }}
+        save={saveBrand}
+        remove={deleteBrand}
+      />
+    </>
+  );
+}
