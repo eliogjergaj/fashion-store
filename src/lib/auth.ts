@@ -1,5 +1,6 @@
 import "server-only";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { createServerSupabase } from "./supabase/server";
 import { isSupabaseConfigured } from "./supabase/env";
 
@@ -15,6 +16,8 @@ export interface AdminSession {
  * checks the `profiles` table for the admin role. Returns null otherwise.
  */
 export async function getAdmin(): Promise<AdminSession | null> {
+  // Auth is per-request by nature; tell Next.js before touching cookies/clock.
+  await connection();
   if (!isSupabaseConfigured) return null;
   const supabase = await createServerSupabase();
   const { data: userData, error } = await supabase.auth.getUser();

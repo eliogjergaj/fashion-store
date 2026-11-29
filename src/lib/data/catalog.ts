@@ -11,13 +11,16 @@ export const usingDemoData = !isSupabaseConfigured;
 
 /**
  * The whole public catalog (active products + taxonomy), cached and tagged.
- * Admin mutations call updateTag(CATALOG_TAG) so changes appear immediately.
+ * Admin mutations call updateTag(CATALOG_TAG) so changes appear immediately;
+ * direct database edits appear within about a minute.
  * For a boutique-sized catalog (hundreds to a few thousand products) in-memory
  * filtering of a cached snapshot is faster and simpler than per-request SQL.
  */
 export async function getCatalog(): Promise<Catalog> {
   "use cache";
-  cacheLife("hours");
+  // Admin edits refresh instantly via updateTag(CATALOG_TAG). The short lifetime
+  // also picks up changes made directly in Supabase (SQL editor, imports) within ~1 min.
+  cacheLife("minutes");
   cacheTag(CATALOG_TAG);
 
   if (!isSupabaseConfigured) return demoCatalog;
