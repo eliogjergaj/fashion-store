@@ -5,6 +5,9 @@ import { EntityManager } from "@/components/admin/entity-manager";
 import { BANNER_PLACEMENTS } from "@/lib/types";
 import { deleteBanner, saveBanner } from "../../actions";
 
+// Per-request admin page (auth): navigations are allowed to block.
+export const instant = false;
+
 export default async function BannersPage() {
   const { supabase } = await requireAdmin();
   const banners = await adminBanners(supabase);

@@ -3,6 +3,9 @@ import { adminListProducts } from "@/lib/data/admin";
 import { PageHeader } from "@/components/admin/shell";
 import { InventoryTable, type InventoryRow } from "./inventory-table";
 
+// Per-request admin page (auth): navigations are allowed to block.
+export const instant = false;
+
 export default async function InventoryPage({ searchParams }: PageProps<"/admin/inventory">) {
   const { supabase } = await requireAdmin();
   const [sp, products] = await Promise.all([searchParams, adminListProducts(supabase)]);

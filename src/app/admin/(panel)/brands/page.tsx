@@ -4,6 +4,9 @@ import { PageHeader } from "@/components/admin/shell";
 import { EntityManager } from "@/components/admin/entity-manager";
 import { deleteBrand, saveBrand } from "../../actions";
 
+// Per-request admin page (auth): navigations are allowed to block.
+export const instant = false;
+
 export default async function BrandsAdminPage() {
   const { supabase } = await requireAdmin();
   const { brands } = await adminTaxonomy(supabase);

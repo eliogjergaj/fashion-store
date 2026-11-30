@@ -22,6 +22,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // Lets phones on the same Wi-Fi open the dev server (e.g. http://192.168.x.x:3000). Dev only.
+  allowedDevOrigins: ["192.168.*.*", "10.*.*.*"],
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [

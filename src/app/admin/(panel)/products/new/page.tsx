@@ -3,6 +3,9 @@ import { adminTaxonomy } from "@/lib/data/admin";
 import { PageHeader } from "@/components/admin/shell";
 import { emptyProduct, ProductForm } from "../product-form";
 
+// Per-request admin page (auth): navigations are allowed to block.
+export const instant = false;
+
 export default async function NewProductPage() {
   const { supabase } = await requireAdmin();
   const tax = await adminTaxonomy(supabase);

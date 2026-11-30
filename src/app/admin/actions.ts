@@ -64,12 +64,23 @@ export async function signIn(_prev: { error: string | null }, formData: FormData
 
   const supabase = await createServerSupabase();
   const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
-  if (error || !data.user) return { error: "Email-i ose fjalëkalimi është i pasaktë." };
+  if (error || !data.user) {
+    console.warn("[admin login]", error?.code, error?.message);
+    if (error?.code === "email_not_confirmed") {
+      return { error: "Email-i nuk është konfirmuar. Në Supabase → Authentication → Users, konfirmoni përdoruesin (ose krijojeni me “Auto Confirm User”)." };
+    }
+    if (error?.status === 429) return { error: "Shumë tentativa. Prisni pak minuta dhe provoni përsëri." };
+    return { error: "Email-i ose fjalëkalimi është i pasaktë." };
+  }
 
-  const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.user.id).maybeSingle();
+  const { data: profile, error: profileError } = await supabase.from("profiles").select("role").eq("id", data.user.id).maybeSingle();
   if (profile?.role !== "admin") {
+    console.warn("[admin login] no admin profile for", data.user.id, profileError?.message);
     await supabase.auth.signOut();
-    return { error: "Kjo llogari nuk ka të drejta administratori." };
+    return {
+      error:
+        "Fjalëkalimi është i saktë, por kjo llogari nuk është shënuar si administrator. Ekzekutoni në Supabase SQL Editor komandën “insert into public.profiles …” me këtë email (shih README, hapi 4).",
+    };
   }
   redirect("/admin");
 }

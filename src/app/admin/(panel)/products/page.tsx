@@ -5,6 +5,9 @@ import { buttonClasses } from "@/components/ui/button";
 import Link from "next/link";
 import { ProductsTable } from "./products-table";
 
+// Per-request admin page (auth): navigations are allowed to block.
+export const instant = false;
+
 export default async function AdminProductsPage({ searchParams }: PageProps<"/admin/products">) {
   const { supabase } = await requireAdmin();
   const [sp, products, { categories, brands }] = await Promise.all([searchParams, adminListProducts(supabase), adminTaxonomy(supabase)]);

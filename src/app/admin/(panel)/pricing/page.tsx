@@ -3,6 +3,9 @@ import { adminListProducts, adminTaxonomy } from "@/lib/data/admin";
 import { PageHeader } from "@/components/admin/shell";
 import { PricingTable } from "./pricing-table";
 
+// Per-request admin page (auth): navigations are allowed to block.
+export const instant = false;
+
 export default async function PricingPage() {
   const { supabase } = await requireAdmin();
   const [products, tax] = await Promise.all([adminListProducts(supabase), adminTaxonomy(supabase)]);

@@ -4,6 +4,9 @@ import { PageHeader } from "@/components/admin/shell";
 import { EntityManager } from "@/components/admin/entity-manager";
 import { deleteColor, deleteSize, saveColor, saveSize } from "../../actions";
 
+// Per-request admin page (auth): navigations are allowed to block.
+export const instant = false;
+
 const groups = { clothing: "Veshje (XS–XXL)", waist: "Bel (xhinse)", shoes: "Këpucë (EU)", tailoring: "Kostume (46–56)", "one-size": "Një madhësi" };
 
 export default async function AttributesPage() {

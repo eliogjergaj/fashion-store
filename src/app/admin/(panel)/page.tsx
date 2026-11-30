@@ -6,6 +6,9 @@ import { PageHeader } from "@/components/admin/shell";
 import { Card } from "@/components/admin/fields";
 import { formatPrice, isOnSale, totalStock } from "@/lib/format";
 
+// Per-request admin page (auth): navigations are allowed to block.
+export const instant = false;
+
 export default async function AdminDashboard() {
   const { supabase } = await requireAdmin();
   const [products, subs, banners] = await Promise.all([

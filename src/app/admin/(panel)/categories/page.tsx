@@ -4,6 +4,9 @@ import { PageHeader } from "@/components/admin/shell";
 import { EntityManager } from "@/components/admin/entity-manager";
 import { deleteCategory, saveCategory } from "../../actions";
 
+// Per-request admin page (auth): navigations are allowed to block.
+export const instant = false;
+
 const departments = { clothing: "Clothing", shoes: "Shoes", accessories: "Accessories" };
 const genders = { women: "Women", men: "Men", unisex: "Unisex" };
 

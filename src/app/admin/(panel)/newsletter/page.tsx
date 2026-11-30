@@ -4,6 +4,9 @@ import { adminSubscribers } from "@/lib/data/admin";
 import { PageHeader } from "@/components/admin/shell";
 import { SubscriberList } from "./subscriber-list";
 
+// Per-request admin page (auth): navigations are allowed to block.
+export const instant = false;
+
 export default async function NewsletterPage() {
   const { supabase } = await requireAdmin();
   const subscribers = await adminSubscribers(supabase);

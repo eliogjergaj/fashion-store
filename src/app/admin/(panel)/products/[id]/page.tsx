@@ -5,6 +5,9 @@ import { adminGetProduct, adminTaxonomy } from "@/lib/data/admin";
 import { PageHeader } from "@/components/admin/shell";
 import { ProductForm, type ProductFormValues } from "../product-form";
 
+// Per-request admin page (auth): navigations are allowed to block.
+export const instant = false;
+
 export default async function EditProductPage({ params }: PageProps<"/admin/products/[id]">) {
   const { supabase } = await requireAdmin();
   const { id } = await params;
