@@ -32,7 +32,7 @@ async function BrandContent({ params, searchParams }: PageProps<"/brands/[slug]"
 
   return (
     <>
-      <CatalogHeader title={brand.name} description={brand.description} crumbs={[{ label: "Ballina", href: "/" }, { label: "Markat", href: "/brands" }, { label: brand.name }]} />
+      <CatalogHeader title={brand.name} description={brand.description} crumbs={[{ label: "Faqja Kryesore", href: "/" }, { label: "Markat", href: "/brands" }, { label: brand.name }]} />
       <CatalogView products={products} query={parseCatalogQuery(sp)} basePath={`/brands/${slug}`} rawParams={toURLSearchParams(sp)} locked={["brands"]} />
     </>
   );

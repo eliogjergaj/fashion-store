@@ -22,7 +22,7 @@ export default async function BrandsPage() {
 
   return (
     <>
-      <CatalogHeader title="Markat" description="Përzgjedhja jonë e markave — nga tailoring klasik te streetwear premium." crumbs={[{ label: "Ballina", href: "/" }, { label: "Markat" }]} />
+      <CatalogHeader title="Markat" description="Përzgjedhja jonë e markave — nga tailoring klasik te streetwear premium." crumbs={[{ label: "Faqja Kryesore", href: "/" }, { label: "Markat" }]} />
       <div className="mx-auto max-w-[1600px] px-5 md:px-8">
         <nav aria-label="Shkronjat" className="mb-10 flex flex-wrap gap-3 border-b border-stone-200 pb-4">
           {[...groups.keys()].map((l) => (

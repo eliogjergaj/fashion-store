@@ -46,7 +46,7 @@ async function CollectionContent({ params, searchParams }: PageProps<"/collectio
 
   const title = singleCategory ? singleCategory.name : info.title;
   const crumbs = [
-    { label: "Ballina", href: "/" },
+    { label: "Faqja Kryesore", href: "/" },
     ...(singleCategory ? [{ label: info.title, href: `/collections/${handle}` }] : []),
     { label: singleGender && !["women", "men"].includes(handle) ? `${title} · ${genderLabels[singleGender]}` : title },
   ];

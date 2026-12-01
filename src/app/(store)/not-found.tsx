@@ -7,7 +7,7 @@ export default function NotFound() {
       <h1 className="display mt-4 text-4xl md:text-6xl">Faqja nuk u gjet</h1>
       <p className="mt-4 text-sm text-stone-500">Produkti ose faqja që kërkoni mund të jetë hequr ose nuk ekziston më.</p>
       <div className="mt-10 flex flex-wrap justify-center gap-3">
-        <ButtonLink href="/">Ballina</ButtonLink>
+        <ButtonLink href="/">Faqja Kryesore</ButtonLink>
         <ButtonLink href="/collections/new-in" variant="outline">
           New In
         </ButtonLink>

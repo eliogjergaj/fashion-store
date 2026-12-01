@@ -28,7 +28,7 @@ async function SearchContent({ searchParams }: PageProps<"/search">) {
       <CatalogHeader
         title={query.q ? `“${query.q}”` : "Kërko"}
         description={query.q ? `${results.length} rezultate për kërkimin tuaj.` : "Kërkoni sipas emrit të produktit, markës ose kategorisë."}
-        crumbs={[{ label: "Ballina", href: "/" }, { label: "Kërko" }]}
+        crumbs={[{ label: "Faqja Kryesore", href: "/" }, { label: "Kërko" }]}
       />
       <div className="mx-auto max-w-[1600px] px-5 pb-10 md:px-8">
         <form action="/search" role="search" className="flex max-w-xl items-center gap-3 border-b border-ink pb-2">

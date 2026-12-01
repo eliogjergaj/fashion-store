@@ -28,7 +28,7 @@ async function InfoContent({ params }: PageProps<"/info/[slug]">) {
   if (!page) notFound();
   return (
     <>
-      <CatalogHeader title={page.title} description={page.description} crumbs={[{ label: "Ballina", href: "/" }, { label: page.title }]} />
+      <CatalogHeader title={page.title} description={page.description} crumbs={[{ label: "Faqja Kryesore", href: "/" }, { label: page.title }]} />
       <article className="mx-auto max-w-[1600px] px-5 md:px-8">
         <div className="max-w-2xl space-y-10">
           {page.sections.map((sec, i) => (

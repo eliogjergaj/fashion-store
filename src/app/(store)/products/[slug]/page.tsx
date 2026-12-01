@@ -61,7 +61,7 @@ async function ProductContent({ params }: PageProps<"/products/[slug]">) {
         <nav aria-label="Breadcrumb" className="hidden px-5 pb-6 md:block md:px-0">
           <ol className="flex flex-wrap items-center gap-2 text-xs text-stone-500">
             <li>
-              <Link href="/" className="link-underline hover:text-ink">Ballina</Link>
+              <Link href="/" className="link-underline hover:text-ink">Faqja Kryesore</Link>
             </li>
             <li aria-hidden="true">/</li>
             <li>
