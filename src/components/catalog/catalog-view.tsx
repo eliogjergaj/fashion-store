@@ -6,16 +6,19 @@ import type { Product } from "@/lib/types";
 import { CatalogToolbar } from "./catalog-toolbar";
 import { FilterPanel, type LockedFacet } from "./filter-panel";
 import { Pagination } from "./pagination";
+import { getI18n } from "@/lib/i18n/server";
 
 export interface Crumb {
   label: string;
   href?: string;
 }
 
-export function CatalogHeader({ title, description, crumbs }: { title: string; description?: string | null; crumbs: Crumb[] }) {
+/** Crumb hrefs must already be locale-aware (built with `href()` from getI18n). */
+export async function CatalogHeader({ title, description, crumbs }: { title: string; description?: string | null; crumbs: Crumb[] }) {
+  const { t } = await getI18n();
   return (
     <header className="mx-auto max-w-[1600px] px-5 pt-8 pb-8 md:px-8 md:pt-12 md:pb-12">
-      <nav aria-label="Breadcrumb" className="mb-6">
+      <nav aria-label={t.catalog.breadcrumb} className="mb-6">
         <ol className="flex flex-wrap items-center gap-2 text-xs text-stone-500">
           {crumbs.map((c, i) => (
             <li key={i} className="flex items-center gap-2">
@@ -39,15 +42,15 @@ export function CatalogHeader({ title, description, crumbs }: { title: string; d
   );
 }
 
-/** Server-rendered catalog grid: filtering, facets, sorting and pagination happen here. */
-export function CatalogView({
+/** Server-rendered catalog grid: filtering, facets, sorting and pagination happen here. `basePath` is locale-aware. */
+export async function CatalogView({
   products,
   query,
   basePath,
   rawParams,
   locked,
   relevanceOrder = false,
-  emptyMessage = "Nuk u gjet asnjë produkt me këto filtra.",
+  emptyMessage,
 }: {
   products: Product[];
   query: CatalogQuery;
@@ -57,6 +60,7 @@ export function CatalogView({
   relevanceOrder?: boolean;
   emptyMessage?: string;
 }) {
+  const { t } = await getI18n();
   const facets = buildFacets(products, query);
   const filtered = sortProducts(filterProducts(products, query), query.sort, relevanceOrder);
   const { items, page, totalPages, total } = paginate(filtered, query.page, PAGE_SIZE);
@@ -65,9 +69,9 @@ export function CatalogView({
   return (
     <div className="mx-auto max-w-[1600px] px-5 md:px-8">
       <div className="lg:grid lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[260px_minmax(0,1fr)]">
-        <aside className="hidden lg:block" aria-label="Filtrat">
+        <aside className="hidden lg:block" aria-label={t.catalog.filters}>
           <div className="sticky top-36 max-h-[calc(100vh-10rem)] overflow-y-auto pr-2 pb-8">
-            <p className="label mb-2 text-stone-500">Filtrat</p>
+            <p className="label mb-2 text-stone-500">{t.catalog.filters}</p>
             <FilterPanel facets={facets} query={query} locked={locked} />
           </div>
         </aside>
@@ -75,10 +79,10 @@ export function CatalogView({
           <CatalogToolbar total={total} query={query} facets={facets} locked={locked} activeCount={Math.max(0, activeCount)} />
           {items.length === 0 ? (
             <div className="py-24 text-center">
-              <p className="display text-3xl">Asnjë rezultat</p>
-              <p className="mt-3 text-sm text-stone-500">{emptyMessage}</p>
+              <p className="display text-3xl">{t.catalog.noResults}</p>
+              <p className="mt-3 text-sm text-stone-500">{emptyMessage ?? t.catalog.emptyFiltered}</p>
               <Link href={basePath} className="label link-underline mt-6 inline-block">
-                Pastro filtrat
+                {t.catalog.clearFilters}
               </Link>
             </div>
           ) : (
@@ -97,9 +101,10 @@ export function CatalogView({
   );
 }
 
-export function CatalogSkeleton() {
+export async function CatalogSkeleton() {
+  const { t } = await getI18n();
   return (
-    <div className="mx-auto max-w-[1600px] animate-pulse px-5 pt-12 md:px-8" aria-busy="true" aria-label="Duke ngarkuar produktet">
+    <div className="mx-auto max-w-[1600px] animate-pulse px-5 pt-12 md:px-8" aria-busy="true" aria-label={t.catalog.loadingProducts}>
       <div className="mb-4 h-3 w-40 bg-stone-100" />
       <div className="mb-12 h-12 w-72 bg-stone-100" />
       <div className="grid grid-cols-2 gap-x-3 gap-y-10 md:grid-cols-3 md:gap-x-5 xl:grid-cols-4 lg:ml-[288px]">

@@ -18,6 +18,8 @@ cp .env.example .env.local      # plotësoni të paktën NEXT_PUBLIC_WHATSAPP_NU
 npm run dev                      # http://localhost:3000
 ```
 
+Në Windows mund ta nisni edhe me dy klikime te **`Hap-Dyqanin.bat`** (hap serverin dhe browser-in).
+
 Pa Supabase, faqja punon në **modalitet demo** (shirit bezhë sipër) me katalogun shembull nga `src/lib/demo/data.ts`. Paneli i adminit kërkon Supabase.
 
 ## 2. Konfigurimi i Supabase
@@ -26,7 +28,10 @@ Pa Supabase, faqja punon në **modalitet demo** (shirit bezhë sipër) me katalo
 2. **SQL Editor** → ekzekutoni me radhë:
    - `supabase/migrations/0001_init.sql` — tabelat, RLS, bucket-i i fotove
    - `supabase/migrations/0002_admin_save_product.sql` — ruajtja atomike e produktit
+   - `supabase/migrations/0003_stock_movements.sql` — lëvizjet e stokut (shitje/hyrje) me historik
+   - `supabase/migrations/0004_translations.sql` — fushat në anglisht (produkte, kategori, koleksione, bannera, marka, ngjyra)
    - `supabase/seed.sql` — *(opsionale)* katalogu demo (41 produkte, markat, kategoritë, bannerat)
+   - `supabase/demo-content-en.sql` — *(opsionale)* tekstet angleze të katalogut demo (plotëson vetëm fushat bosh)
    (ose me Supabase CLI: `supabase db push` dhe `supabase db reset`)
 3. **Project Settings → API**: kopjoni `Project URL` dhe `publishable`/`anon` key në `.env.local`:
    ```
@@ -48,6 +53,18 @@ Pa Supabase, faqja punon në **modalitet demo** (shirit bezhë sipër) me katalo
 
 `NEXT_PUBLIC_WHATSAPP_NUMBER` — format ndërkombëtar, **vetëm shifra**, pa `+` dhe pa hapësira (p.sh. `38344123456` për Kosovë, `355691234567` për Shqipëri). Nëse mungon ose është i pavlefshëm, butonat “Porosit përmes WhatsApp” çaktivizohen dhe shfaqet njoftim. Vlerat `NEXT_PUBLIC_*` futen në build — pas ndryshimit bëni redeploy.
 
+## 3b. Dy gjuhë: shqip dhe anglisht
+
+- **Shqip** (gjuha kryesore) mbetet në adresat origjinale: `/products/fustan`. **Anglisht**: `/en/products/fustan`. Butoni **SQ / EN** në krye (dhe në menunë mobile) hap të njëjtën faqe në gjuhën tjetër.
+- Tekstet e ndërfaqes janë te `src/lib/i18n/dictionaries/sq.ts` dhe `en.ts` (testet kontrollojnë që të dyja kanë të njëjtat çelësa). Faqet informuese (transporti, kthimet, privatësia…) te `src/lib/info-pages.ts`.
+- Përmbajtja nga databaza ka fusha opsionale **në anglisht** në admin (produkte, kategori, koleksione, bannera, marka, ngjyra). **Nëse lihen bosh, shfaqet teksti shqip** — asgjë nuk del bosh.
+- Mesazhi i WhatsApp-it dërgohet në gjuhën e faqes ku ndodhet klienti. Paneli i adminit mbetet në shqip.
+- Google: çdo faqe ka `hreflang` për të dyja gjuhët dhe sitemap-i përmban të dyja versionet.
+
+## 3c. Instagram & TikTok
+
+Vendosni `NEXT_PUBLIC_INSTAGRAM_URL` dhe `NEXT_PUBLIC_TIKTOK_URL` (p.sh. `https://www.instagram.com/emri`, `https://www.tiktok.com/@emri`) dhe bëni redeploy. Shfaqen butonat lundrues (mbi butonin e WhatsApp) dhe ikonat në footer. Linqet kontrollohen: pranohen vetëm adresa reale instagram.com / tiktok.com; një link i gabuar thjesht nuk shfaqet.
+
 ## 4. Publikimi në Vercel
 
 1. Vendoseni projektin në GitHub dhe importojeni në Vercel (framework: Next.js, pa konfigurim shtesë).
@@ -66,7 +83,7 @@ Pa Supabase, faqja punon në **modalitet demo** (shirit bezhë sipër) me katalo
 3. Kur hapet shporta, çmimet dhe stoku **rikontrollohen në server** (`refreshCart`); artikujt pa stok përjashtohen nga mesazhi dhe sasitë kufizohen sipas stokut.
 4. “Porosit përmes WhatsApp” është një link i vërtetë `https://wa.me/<numri>?text=<encodeURIComponent(mesazhi)>` që hapet në tab të ri (funksionon në telefon dhe kompjuter). Mesazhi përmban përshëndetjen, emrat, SKU-të, madhësitë, ngjyrat, sasitë, çmimet, totalin dhe linqet.
 5. Pas klikimit shfaqet: *“Porosia nuk është dërguar ende — shtypni Dërgo në WhatsApp”*. Shporta **nuk fshihet automatikisht**; klienti mund ta pastrojë vetë pasi ta ketë dërguar.
-6. Stoku **nuk rezervohet**. Administratori konfirmon në WhatsApp dhe zbret stokun te **Admin → Stoku**.
+6. Stoku **nuk rezervohet**. Administratori konfirmon në WhatsApp dhe e regjistron shitjen te **Admin → Lëvizjet e stokut** (stoku ulet automatikisht dhe ruhet historiku).
 
 ## 6. Paneli i administrimit (`/admin`)
 
@@ -75,7 +92,8 @@ Pa Supabase, faqja punon në **modalitet demo** (shirit bezhë sipër) me katalo
 | Dashboard | Produkte aktive/draft, pa stok, stok i ulët, në ulje, abonentë, vlera e stokut |
 | Produktet | Kërkim e filtra; ndryshim statusi; Featured / New / Best Seller / Preorder me një klik; fshirje |
 | Shto / Ndrysho produkt | Të dhënat, slug, SKU, marka, kategoria, gjinia, çmimi + promocional (përqindja llogaritet), foto (ngarkim, renditje, alt, ngjyrë), variante (gjenerator madhësi × ngjyrë, SKU, stok), koleksione |
-| Stoku | Tabelë e të gjitha varianteve me +/−, filtra “stok i ulët” / “pa stok”, ruajtje në grup |
+| Stoku | Tabelë e të gjitha varianteve me +/−, filtra “stok i ulët” / “pa stok”, ruajtje në grup (regjistrohet si “Korrigjim”) |
+| Lëvizjet e stokut | Shënohet vetëm sasia e shitur ose e hyrë; stoku llogaritet automatikisht. Nuk lejon shitje më shumë se stoku, ruan gjithçka ose asgjë, historik i pandryshueshëm, totale ditore (ora e Tiranës), eksport CSV |
 | Çmimet & uljet | Ndryshim i shpejtë i çmimeve; ulje në % për produkte të zgjedhura, kategori, markë ose gjithçka; heqje uljesh |
 | Kategoritë / Markat | CRUD me foto/logo; kategoritë ndërtojnë automatikisht mega menunë |
 | Madhësitë & ngjyrat | Listat për gjeneratorin e varianteve |
@@ -102,8 +120,8 @@ URL-të `/products/<slug>`, `/collections/<handle>`, `/brands/<slug>` · meta ti
 ## 9. Testet
 
 ```bash
-npm run test       # WhatsApp (kodimi, numri, mesazhi, totali) + motori i filtrave/renditjes/kërkimit
-npm run test:db    # Migrimet + seed në Postgres real (PGlite): RLS, të drejtat, RPC atomik
+npm run test       # WhatsApp (shqip + anglisht), filtrat/kërkimi, lëvizjet e stokut, gjuhët (fjalorët, linqet, përkthimi i katalogut), linqet sociale (39 teste)
+npm run test:db    # Migrimet + seed në Postgres real (PGlite): RLS, të drejtat, RPC atomike, lëvizjet e stokut, fushat angleze (20 teste)
 npm run lint && npm run typecheck && npm run build
 ```
 
@@ -113,7 +131,9 @@ Ndryshuat katalogun demo? Rigjeneroni seed-in: `npm run db:seed:generate`.
 
 ```
 src/
-  app/(store)/            dyqani: faqja kryesore, collections, products, search, brands, cart, wishlist, info
+  app/[lang]/(store)/     dyqani (sq/en): faqja kryesore, collections, products, search, brands, cart, wishlist, info
+  lib/i18n/               gjuhët: rregullat e adresave, fjalorët sq/en, përkthimi i katalogut
+  proxy.ts                adresat e gjuhëve (sq pa prefiks, /en) + sesioni i adminit
   app/admin/              login, (panel)/… faqet e adminit, actions.ts (Server Actions)
   app/actions/            Server Actions publike (rifreskimi i shportës, kërkimi, newsletter)
   components/             layout, product, catalog, cart, home, admin, ui
@@ -139,12 +159,13 @@ tests/                    testet
 | 4. Supabase & Admin | ✅ skema, RLS, storage, panel i plotë |
 | 5. Shporta & Wishlist | ✅ localStorage, rikontroll çmimesh/stoku, kalim nga wishlist në shportë |
 | 6. WhatsApp | ✅ nga produkti, shporta, drawer, mobile sticky bar, buton lundrues |
-| 7. SEO, responsive, siguria | ✅ testuar në 360/390/768/1440px; teste RLS |
-| 8. Deployment | ⏳ ndiqni seksionin 4 (kërkon llogaritë tuaja Vercel/Supabase) |
+| 7. SEO, responsive, siguria | ✅ testuar në 360/390/768/1440px (dyqani dhe admini); teste RLS |
+| 8. Deployment | ✅ Vercel (i lidhur me GitHub, publikim automatik) + Supabase |
 
 ## 12. Para se të shkoni live
 
 - [ ] Vendosni emrin e vërtetë, numrin WhatsApp, domenin dhe rrjetet sociale në env.
+- [ ] Plani: Vercel Hobby nuk lejon përdorim komercial (Pro për dyqan që shet); Supabase Free pezullohet pas ~1 jave pa aktivitet dhe s’ka backup automatik.
 - [ ] Zëvendësoni fotot dhe produktet demo me katalogun tuaj (ose mos ekzekutoni `seed.sql`).
 - [ ] Rishikoni tekstet e politikave te `src/lib/info-pages.ts` (transporti, kthimet, privatësia) sipas biznesit dhe ligjit vendas.
 - [ ] Çaktivizoni sign-up publik në Supabase Auth dhe përdorni fjalëkalim të fortë për adminin.

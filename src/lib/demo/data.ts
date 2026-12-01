@@ -9,7 +9,7 @@ import type { Banner, Brand, Catalog, Category, Collection, Department, Gender, 
 const img = (id: string, w = 1200) =>
   `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`;
 
-export const PHOTOS = {
+const PHOTOS = {
   tracksuitYellow: "1515886657613-9f3515b0c78f",
   rackLight: "1490481651871-ab68de25d43d",
   shopperCoat: "1483985988355-763728e1935b",
@@ -62,7 +62,7 @@ export const PHOTOS = {
   manSweatPink: "1516826957135-700dedea698c",
 } as const;
 
-export const demoImage = (key: keyof typeof PHOTOS, w?: number) => img(PHOTOS[key], w);
+const demoImage = (key: keyof typeof PHOTOS, w?: number) => img(PHOTOS[key], w);
 
 // ---------------------------------------------------------------------------
 // Brands (fictional)

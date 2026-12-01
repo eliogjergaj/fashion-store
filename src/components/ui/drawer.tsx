@@ -2,6 +2,7 @@
 
 import { X } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
+import { useI18n } from "@/components/providers/i18n-provider";
 
 interface DrawerProps {
   open: boolean;
@@ -19,6 +20,7 @@ interface DrawerProps {
  * focus trapping, Esc to close and inert background come for free.
  */
 export function Drawer({ open, onClose, side = "right", title, children, footer, widthClass = "max-w-md", labelledById }: DrawerProps) {
+  const { t } = useI18n();
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = labelledById ?? `drawer-${side}-title`;
 
@@ -57,7 +59,7 @@ export function Drawer({ open, onClose, side = "right", title, children, footer,
           <h2 id={titleId} className="label text-xs">
             {title}
           </h2>
-          <button onClick={onClose} className="-mr-2 p-2 text-ink transition-opacity hover:opacity-60" aria-label="Mbyll">
+          <button onClick={onClose} className="-mr-2 p-2 text-ink transition-opacity hover:opacity-60" aria-label={t.common.close}>
             <X className="size-5" strokeWidth={1.25} />
           </button>
         </div>

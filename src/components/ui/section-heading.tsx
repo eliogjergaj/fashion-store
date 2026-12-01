@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { getI18n } from "@/lib/i18n/server";
 
-export function SectionHeading({
+export async function SectionHeading({
   eyebrow,
   title,
   href,
-  linkLabel = "Shiko të gjitha",
+  linkLabel,
   align = "between",
   id,
 }: {
@@ -16,6 +17,7 @@ export function SectionHeading({
   align?: "between" | "center";
   id?: string;
 }) {
+  const label = linkLabel ?? (await getI18n()).t.common.viewAll;
   if (align === "center") {
     return (
       <div className="mb-8 text-center md:mb-12">
@@ -25,7 +27,7 @@ export function SectionHeading({
         </h2>
         {href && (
           <Link href={href} className="label link-underline mt-5 inline-block pb-1">
-            {linkLabel}
+            {label}
           </Link>
         )}
       </div>
@@ -41,7 +43,7 @@ export function SectionHeading({
       </div>
       {href && (
         <Link href={href} className="label group flex shrink-0 items-center gap-2 pb-1">
-          <span className="link-underline">{linkLabel}</span>
+          <span className="link-underline">{label}</span>
           <ArrowRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-1" strokeWidth={1.5} />
         </Link>
       )}

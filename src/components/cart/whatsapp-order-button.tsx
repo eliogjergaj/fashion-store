@@ -6,14 +6,17 @@ import { siteConfig } from "@/lib/config";
 import { createWhatsAppOrder, type WhatsAppOrderItem } from "@/lib/whatsapp";
 import { buttonClasses } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/ui/icons";
+import { useI18n } from "@/components/providers/i18n-provider";
+import { localePath, type Locale } from "@/lib/i18n/config";
 
-export function siteOrigin() {
+function siteOrigin() {
   if (process.env.NEXT_PUBLIC_SITE_URL) return siteConfig.url;
   return typeof window !== "undefined" ? window.location.origin : siteConfig.url;
 }
 
-export function productUrl(slug: string) {
-  return `${siteOrigin()}/products/${slug}`;
+/** Absolute product link for the WhatsApp message, in the customer's language. */
+export function productUrl(slug: string, lang: Locale) {
+  return `${siteOrigin()}${localePath(lang, `/products/${slug}`)}`;
 }
 
 /**
@@ -26,7 +29,7 @@ export function WhatsAppOrderButton({
   items,
   disabled,
   disabledReason,
-  label = "Porosit përmes WhatsApp",
+  label,
   size = "lg",
   className = "w-full",
   onOpened,
@@ -41,11 +44,14 @@ export function WhatsAppOrderButton({
   onOpened?: () => void;
   showNotice?: boolean;
 }) {
+  const { lang, t } = useI18n();
+  const text = label ?? t.whatsapp.order;
   const [opened, setOpened] = useState(false);
   const result = createWhatsAppOrder(items, siteConfig.whatsappNumber, {
     storeName: siteConfig.name,
     currency: siteConfig.currency,
-    locale: siteConfig.locale,
+    locale: lang,
+    lang,
   });
 
   const blocked = disabled || !result.ok;
@@ -56,7 +62,7 @@ export function WhatsAppOrderButton({
       {blocked ? (
         <button type="button" disabled className={buttonClasses("whatsapp", size, "w-full")} aria-describedby="wa-reason">
           <WhatsAppIcon className="size-[1.15rem]" />
-          {label}
+          {text}
         </button>
       ) : (
         <a
@@ -70,7 +76,7 @@ export function WhatsAppOrderButton({
           }}
         >
           <WhatsAppIcon className="size-[1.15rem]" />
-          {label}
+          {text}
         </a>
       )}
       {reason && (
@@ -82,8 +88,7 @@ export function WhatsAppOrderButton({
         <div className="mt-3 flex gap-2 bg-sand-light p-3 text-xs leading-relaxed text-ink-soft" role="status">
           <Info className="mt-0.5 size-3.5 shrink-0" strokeWidth={1.5} />
           <p>
-            WhatsApp u hap me mesazhin e porosisë. <strong className="font-medium">Porosia nuk është dërguar ende</strong> — shtypni “Dërgo” në
-            WhatsApp. Ne do t’ju konfirmojmë disponueshmërinë dhe dërgesën në bisedë.
+            {t.whatsapp.openedNotice} <strong className="font-medium">{t.whatsapp.notSentYet}</strong> {t.whatsapp.pressSend}
           </p>
         </div>
       )}

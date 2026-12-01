@@ -23,6 +23,7 @@ export default async function CategoriesPage() {
         groupLabels={departments}
         columns={[
           { key: "name", label: "Emri" },
+          { key: "nameEn", label: "Anglisht", kind: "muted" },
           { key: "imageUrl", label: "Foto", kind: "image" },
           { key: "slug", label: "Slug", kind: "muted" },
           { key: "genders", label: "Shfaqet te", map: genders },
@@ -31,6 +32,7 @@ export default async function CategoriesPage() {
         ]}
         fields={[
           { name: "name", label: "Emri", type: "text" },
+          { name: "nameEn", label: "Emri në anglisht", type: "text", hint: "Opsionale — shfaqet në faqen angleze. Bosh = teksti shqip." },
           { name: "slug", label: "Slug", type: "slug", from: "name", hint: "Përdoret në URL: ?category=slug" },
           { name: "department", label: "Departamenti", type: "select", options: Object.entries(departments).map(([value, label]) => ({ value, label })) },
           { name: "genders", label: "Shfaqet në menunë", type: "multicheck", options: Object.entries(genders).map(([value, label]) => ({ value, label })) },
@@ -38,7 +40,7 @@ export default async function CategoriesPage() {
           { name: "sortOrder", label: "Renditja", type: "number", hint: "Numri më i vogël shfaqet i pari." },
           { name: "isActive", label: "Aktive", type: "checkbox" },
         ]}
-        empty={{ name: "", slug: "", department: "clothing", genders: ["women", "men"], imageUrl: "", sortOrder: 0, isActive: true }}
+        empty={{ name: "", nameEn: "", slug: "", department: "clothing", genders: ["women", "men"], imageUrl: "", sortOrder: 0, isActive: true }}
         save={saveCategory}
         remove={deleteCategory}
       />

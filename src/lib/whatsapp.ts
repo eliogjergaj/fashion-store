@@ -23,7 +23,50 @@ export interface WhatsAppConfig {
   storeName: string;
   currency: string;
   locale: string;
+  /** Language of the message (default Albanian). */
+  lang?: MessageLang;
 }
+
+type MessageLang = "sq" | "en";
+
+const TEXT = {
+  sq: {
+    hello: "Përshëndetje {store}!",
+    intro1: "Dëshiroj të porosis produktin e mëposhtëm:",
+    introN: "Dëshiroj të porosis produktet e mëposhtme:",
+    brand: "Marka",
+    size: "Madhësia",
+    color: "Ngjyra",
+    qty: "Sasia",
+    price: "Çmimi",
+    preorder: "Statusi: Preorder",
+    link: "Linku",
+    units: "Artikuj gjithsej",
+    total: "Totali i produkteve",
+    shipping: "(Kostoja e transportit konfirmohet në bisedë)",
+    closing: "Ju lutem më konfirmoni disponueshmërinë dhe detajet e dërgesës. Faleminderit!",
+    notConfigured: "Numri i WhatsApp nuk është konfiguruar. Ju lutem na kontaktoni në mënyrë tjetër.",
+    empty: "Shporta juaj është bosh.",
+  },
+  en: {
+    hello: "Hello {store}!",
+    intro1: "I would like to order the following product:",
+    introN: "I would like to order the following products:",
+    brand: "Brand",
+    size: "Size",
+    color: "Colour",
+    qty: "Quantity",
+    price: "Price",
+    preorder: "Status: Preorder",
+    link: "Link",
+    units: "Total items",
+    total: "Products total",
+    shipping: "(Shipping cost to be confirmed in the chat)",
+    closing: "Please confirm availability and delivery details. Thank you!",
+    notConfigured: "The WhatsApp number is not configured. Please contact us another way.",
+    empty: "Your bag is empty.",
+  },
+} as const;
 
 export type WhatsAppResult =
   | { ok: true; url: string; message: string }
@@ -72,13 +115,10 @@ export function buildOrderMessage(
   options: { includeLinks?: boolean } = {},
 ): string {
   const includeLinks = options.includeLinks ?? true;
+  const t = TEXT[cfg.lang ?? "sq"];
   const lines: string[] = [];
-  lines.push(`Përshëndetje ${cfg.storeName}!`);
-  lines.push(
-    items.length === 1
-      ? "Dëshiroj të porosis produktin e mëposhtëm:"
-      : "Dëshiroj të porosis produktet e mëposhtme:",
-  );
+  lines.push(t.hello.replace("{store}", cfg.storeName));
+  lines.push(items.length === 1 ? t.intro1 : t.introN);
   lines.push("");
 
   let total = 0;
@@ -88,32 +128,32 @@ export function buildOrderMessage(
     total += subtotal;
 
     lines.push(`*${index + 1}. ${item.name}*`);
-    if (item.brand) lines.push(`Marka: ${item.brand}`);
+    if (item.brand) lines.push(`${t.brand}: ${item.brand}`);
     lines.push(`SKU: ${item.sku}`);
-    if (item.size) lines.push(`Madhësia: ${item.size}`);
-    if (item.color) lines.push(`Ngjyra: ${item.color}`);
-    lines.push(`Sasia: ${qty}`);
+    if (item.size) lines.push(`${t.size}: ${item.size}`);
+    if (item.color) lines.push(`${t.color}: ${item.color}`);
+    lines.push(`${t.qty}: ${qty}`);
     lines.push(
       qty > 1
-        ? `Çmimi: ${money(item.unitPrice, cfg)} × ${qty} = ${money(subtotal, cfg)}`
-        : `Çmimi: ${money(item.unitPrice, cfg)}`,
+        ? `${t.price}: ${money(item.unitPrice, cfg)} × ${qty} = ${money(subtotal, cfg)}`
+        : `${t.price}: ${money(item.unitPrice, cfg)}`,
     );
-    if (item.isPreorder) lines.push("Statusi: Preorder");
-    if (includeLinks && item.url) lines.push(`Linku: ${item.url}`);
+    if (item.isPreorder) lines.push(t.preorder);
+    if (includeLinks && item.url) lines.push(`${t.link}: ${item.url}`);
     lines.push("");
   });
 
   const units = items.reduce((sum, i) => sum + Math.max(1, Math.floor(i.quantity)), 0);
   lines.push("------------------------");
-  lines.push(`Artikuj gjithsej: ${units}`);
-  lines.push(`*Totali i produkteve: ${money(total, cfg)}*`);
-  lines.push("(Kostoja e transportit konfirmohet në bisedë)");
+  lines.push(`${t.units}: ${units}`);
+  lines.push(`*${t.total}: ${money(total, cfg)}*`);
+  lines.push(t.shipping);
   lines.push("");
-  lines.push("Ju lutem më konfirmoni disponueshmërinë dhe detajet e dërgesës. Faleminderit!");
+  lines.push(t.closing);
   return lines.join("\n");
 }
 
-export function buildWhatsAppUrl(number: string, message: string): string {
+function buildWhatsAppUrl(number: string, message: string): string {
   return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 }
 
@@ -122,17 +162,14 @@ export function createWhatsAppOrder(
   rawNumber: string | undefined | null,
   cfg: Omit<WhatsAppConfig, "number">,
 ): WhatsAppResult {
+  const t = TEXT[cfg.lang ?? "sq"];
   const number = normalizeWhatsAppNumber(rawNumber);
   if (!number) {
-    return {
-      ok: false,
-      reason: "not-configured",
-      message: "Numri i WhatsApp nuk është konfiguruar. Ju lutem na kontaktoni në mënyrë tjetër.",
-    };
+    return { ok: false, reason: "not-configured", message: t.notConfigured };
   }
   const valid = items.filter((i) => i.quantity > 0);
   if (valid.length === 0) {
-    return { ok: false, reason: "empty", message: "Shporta juaj është bosh." };
+    return { ok: false, reason: "empty", message: t.empty };
   }
   const full = { ...cfg, number };
   let message = buildOrderMessage(valid, full, { includeLinks: true });

@@ -322,3 +322,57 @@ test("stock movements: history survives deleting the product", async () => {
   assert.equal(r.rows.at(-1)!.variant_id, null);
   assert.equal(r.rows.at(-1)!.product_id, null);
 });
+
+// ---------------------------------------------------------------------------
+// English translations (0004 + demo-content-en.sql)
+// ---------------------------------------------------------------------------
+test("translations: admin_save_product stores English fields (empty → null)", async () => {
+  const base = {
+    name: "Fustan Provë", slug: "fustan-prove-en", sku: "FP-EN-1", brand_id: null, category_id: null, gender: "women",
+    description: "Shqip", price: 50, sale_price: null, status: "active", is_featured: false, is_new_arrival: false,
+    is_best_seller: false, is_preorder: true, preorder_note: "Së shpejti", low_stock_threshold: 3,
+    images: [], variants: [{ sku: "FP-EN-1-S", size: "S", color: null, color_hex: null, is_active: true, stock: 1 }], collection_ids: [],
+  };
+  const created = await as("authenticated", ADMIN, "select public.admin_save_product($1::jsonb) as r", [
+    JSON.stringify({ ...base, name_en: "  Test Dress  ", description_en: "English text", preorder_note_en: "Soon" }),
+  ]);
+  const { id } = created.rows[0].r as { id: string };
+  const row = async () => (await db.query<{ name_en: string | null; description_en: string | null; preorder_note_en: string | null }>(
+    "select name_en, description_en, preorder_note_en from public.products where id = $1", [id])).rows[0];
+  assert.deepEqual(await row(), { name_en: "Test Dress", description_en: "English text", preorder_note_en: "Soon" });
+
+  await as("authenticated", ADMIN, "select public.admin_save_product($1::jsonb)", [JSON.stringify({ ...base, id, name_en: "", description_en: "   " })]);
+  assert.deepEqual(await row(), { name_en: null, description_en: null, preorder_note_en: null }, "cleared English falls back to Albanian");
+
+  // Old payloads without English keys keep working.
+  await as("authenticated", ADMIN, "select public.admin_save_product($1::jsonb)", [JSON.stringify({ ...base, id, name: "Fustan Provë 2" })]);
+  assert.equal((await db.query<{ name: string }>("select name from public.products where id = $1", [id])).rows[0].name, "Fustan Provë 2");
+});
+
+test("translations: the public can read English columns, only admins can write them", async () => {
+  const r = await as("anon", null, "select name_en from public.products where status = 'active' limit 1");
+  assert.equal(r.rows.length, 1);
+  await as("anon", null, "select name_en from public.colors limit 1");
+  await cannotWrite("anon", null, "update public.colors set name_en = 'x' returning id");
+  await cannotWrite("authenticated", USER, "update public.banners set title_en = 'hacked' returning id");
+});
+
+test("translations: demo-content-en.sql fills empty fields only and can run twice", async () => {
+  await db.exec("update public.products set name_en = 'Mine' where slug = 'xhakete-bomber'");
+  const sql = readFileSync(`${root}/supabase/demo-content-en.sql`, "utf8");
+  await db.exec(sql);
+  await db.exec(sql); // idempotent
+  const p = await db.query<{ slug: string; name_en: string | null; description_en: string | null }>(
+    "select slug, name_en, description_en from public.products where slug in ('fustan-mbremjeje-satin', 'xhakete-bomber') order by slug");
+  assert.equal(p.rows[0].name_en, "Satin Evening Dress");
+  assert.ok(p.rows[0].description_en);
+  assert.equal(p.rows[1].name_en, "Mine", "admin-written English is never overwritten");
+  const missing = await db.query<{ n: number }>("select count(*)::int as n from public.products where name_en is null and slug not like 'fustan-prove%' and slug <> 'test-product'");
+  assert.equal(missing.rows[0].n, 0, "every demo product has an English name");
+  const banners = await db.query<{ n: number }>("select count(*)::int as n from public.banners where title_en is null");
+  assert.equal(banners.rows[0].n, 0, "every demo banner has an English title");
+  const colors = await db.query<{ name: string; name_en: string | null }>("select name, name_en from public.colors where name in ('E zezë', 'E kuqe')");
+  assert.deepEqual(Object.fromEntries(colors.rows.map((x) => [x.name, x.name_en])), { "E zezë": "Black", "E kuqe": "Red" });
+  const untranslated = await db.query<{ n: number }>("select count(*)::int as n from public.colors where name_en is null");
+  assert.equal(untranslated.rows[0].n, 0, "every seeded colour has an English name");
+});

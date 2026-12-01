@@ -8,14 +8,18 @@ import { Drawer } from "@/components/ui/drawer";
 import { siteConfig } from "@/lib/config";
 import { createContactUrl } from "@/lib/whatsapp";
 import { WhatsAppIcon } from "@/components/ui/icons";
+import { useI18n } from "@/components/providers/i18n-provider";
+import { fmt } from "@/lib/i18n/config";
+import { LanguageSwitch } from "./language-switch";
 
 export function MobileNav({ nav, open, onClose }: { nav: NavItem[]; open: boolean; onClose: () => void }) {
   const [expanded, setExpanded] = useState<string | null>(null);
-  const contact = createContactUrl(siteConfig.whatsappNumber, `Përshëndetje ${siteConfig.name}! Kam një pyetje.`);
+  const { t, href } = useI18n();
+  const contact = createContactUrl(siteConfig.whatsappNumber, fmt(t.common.contactMessage, { store: siteConfig.name }));
 
   return (
-    <Drawer open={open} onClose={onClose} side="left" title="Menu" widthClass="max-w-sm" labelledById="mobile-nav-title">
-      <nav aria-label="Menuja mobile">
+    <Drawer open={open} onClose={onClose} side="left" title={t.common.menu} widthClass="max-w-sm" labelledById="mobile-nav-title">
+      <nav aria-label={t.header.mobileMenu}>
         <ul className="divide-y divide-stone-200">
           {nav.map((item) => {
             const hasMenu = Boolean(item.columns?.length);
@@ -35,7 +39,7 @@ export function MobileNav({ nav, open, onClose }: { nav: NavItem[]; open: boolea
                     {isOpen && (
                       <div className="animate-fade-in bg-sand-light/60 px-5 pt-1 pb-5">
                         <Link href={item.href} onClick={onClose} className="block py-2 text-sm font-medium">
-                          Shiko të gjitha — {item.label}
+                          {fmt(t.header.viewAllIn, { name: item.label })}
                         </Link>
                         {item.columns!.map((col, i) => (
                           <div key={i} className="mt-3">
@@ -65,20 +69,23 @@ export function MobileNav({ nav, open, onClose }: { nav: NavItem[]; open: boolea
         </ul>
       </nav>
       <div className="mt-4 space-y-1 border-t border-stone-200 px-5 py-5 text-sm">
-        <Link href="/search" onClick={onClose} className="flex items-center gap-3 py-2">
-          <Search className="size-4" strokeWidth={1.25} /> Kërko
+        <Link href={href("/search")} onClick={onClose} className="flex items-center gap-3 py-2">
+          <Search className="size-4" strokeWidth={1.25} /> {t.common.search}
         </Link>
-        <Link href="/wishlist" onClick={onClose} className="flex items-center gap-3 py-2">
-          <Heart className="size-4" strokeWidth={1.25} /> Të preferuarat
+        <Link href={href("/wishlist")} onClick={onClose} className="flex items-center gap-3 py-2">
+          <Heart className="size-4" strokeWidth={1.25} /> {t.common.wishlist}
         </Link>
-        <Link href="/cart" onClick={onClose} className="flex items-center gap-3 py-2">
-          <ShoppingBag className="size-4" strokeWidth={1.25} /> Shporta
+        <Link href={href("/cart")} onClick={onClose} className="flex items-center gap-3 py-2">
+          <ShoppingBag className="size-4" strokeWidth={1.25} /> {t.common.cart}
         </Link>
         {contact && (
           <a href={contact} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 py-2 text-whatsapp">
-            <WhatsAppIcon className="size-4" /> Na shkruani në WhatsApp
+            <WhatsAppIcon className="size-4" /> {t.common.whatsappContact}
           </a>
         )}
+        <div className="border-t border-stone-200 pt-3">
+          <LanguageSwitch variant="full" />
+        </div>
       </div>
     </Drawer>
   );

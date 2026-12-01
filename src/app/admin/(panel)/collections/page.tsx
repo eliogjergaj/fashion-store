@@ -28,13 +28,15 @@ export default async function CollectionsPage() {
         fields={[
           { name: "title", label: "Titulli", type: "text" },
           { name: "slug", label: "Slug", type: "slug", from: "title", hint: "/collections/slug" },
+          { name: "titleEn", label: "Titulli në anglisht", type: "text", hint: "Opsionale — shfaqet në faqen angleze. Bosh = teksti shqip." },
           { name: "description", label: "Përshkrimi", type: "textarea" },
+          { name: "descriptionEn", label: "Përshkrimi në anglisht", type: "textarea", hint: "Opsionale — shfaqet në faqen angleze. Bosh = teksti shqip." },
           { name: "imageUrl", label: "Foto", type: "image", folder: "collections", aspect: "aspect-[3/4]" },
           { name: "isFeatured", label: "Featured në faqen kryesore", type: "checkbox" },
           { name: "isActive", label: "Aktiv", type: "checkbox" },
           { name: "sortOrder", label: "Renditja", type: "number" },
         ]}
-        empty={{ title: "", slug: "", description: "", imageUrl: "", isFeatured: true, isActive: true, sortOrder: 0 }}
+        empty={{ title: "", titleEn: "", slug: "", description: "", descriptionEn: "", imageUrl: "", isFeatured: true, isActive: true, sortOrder: 0 }}
         save={saveCollection}
         remove={deleteCollection}
       />

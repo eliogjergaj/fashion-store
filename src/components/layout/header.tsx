@@ -6,12 +6,16 @@ import { Heart, Menu, Search, ShoppingBag } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { NavItem } from "@/lib/navigation";
 import { useStore } from "@/components/providers/store-provider";
+import { useI18n } from "@/components/providers/i18n-provider";
+import { fmt } from "@/lib/i18n/config";
+import { LanguageSwitch } from "./language-switch";
 import { Logo } from "./logo";
 import { MobileNav } from "./mobile-nav";
 import { SearchOverlay } from "./search-overlay";
 
 export function Header({ nav }: { nav: NavItem[] }) {
   const { cartCount, wishlist, openCart, hydrated } = useStore();
+  const { t, href } = useI18n();
   const [active, setActive] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -54,10 +58,10 @@ export function Header({ nav }: { nav: NavItem[] }) {
       >
         <div className="mx-auto grid h-16 max-w-[1600px] grid-cols-[1fr_auto_1fr] items-center px-4 md:h-20 md:px-8">
           <div className="flex items-center gap-1">
-            <button className="-ml-2 p-2 lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Hap menunë" aria-expanded={mobileOpen}>
+            <button className="-ml-2 p-2 lg:hidden" onClick={() => setMobileOpen(true)} aria-label={t.header.openMenu} aria-expanded={mobileOpen}>
               <Menu className="size-5" strokeWidth={1.25} />
             </button>
-            <button className="p-2 lg:hidden" onClick={() => setSearchOpen(true)} aria-label="Kërko produkte">
+            <button className="p-2 lg:hidden" onClick={() => setSearchOpen(true)} aria-label={t.header.searchProducts}>
               <Search className="size-5" strokeWidth={1.25} />
             </button>
             <button
@@ -65,25 +69,26 @@ export function Header({ nav }: { nav: NavItem[] }) {
               className="hidden w-full max-w-60 items-center gap-3 border-b border-stone-300 pb-1.5 text-left text-xs text-stone-500 transition-colors hover:border-ink lg:flex"
             >
               <Search className="size-4" strokeWidth={1.25} />
-              <span className="tracking-wide">Kërko produkte, marka…</span>
+              <span className="tracking-wide">{t.header.searchPlaceholder}</span>
             </button>
           </div>
 
           <Logo />
 
           <div className="flex items-center justify-end gap-0.5 md:gap-2">
-            <Link href="/wishlist" className="relative p-2 transition-opacity hover:opacity-60" aria-label={`Të preferuarat (${wishCount})`}>
+            <LanguageSwitch />
+            <Link href={href("/wishlist")} className="relative p-2 transition-opacity hover:opacity-60" aria-label={fmt(t.header.wishlistCount, { n: wishCount })}>
               <Heart className="size-5" strokeWidth={1.25} />
               {wishCount > 0 && <CountBadge n={wishCount} />}
             </Link>
-            <button onClick={openCart} className="relative -mr-2 p-2 transition-opacity hover:opacity-60" aria-label={`Shporta (${bagCount} artikuj)`}>
+            <button onClick={openCart} className="relative -mr-2 p-2 transition-opacity hover:opacity-60" aria-label={fmt(t.header.cartCount, { n: bagCount })}>
               <ShoppingBag className="size-5" strokeWidth={1.25} />
               {bagCount > 0 && <CountBadge n={bagCount} />}
             </button>
           </div>
         </div>
 
-        <nav aria-label="Menuja kryesore" className="hidden border-t border-stone-200/70 lg:block">
+        <nav aria-label={t.header.mainMenu} className="hidden border-t border-stone-200/70 lg:block">
           <ul className="mx-auto flex max-w-[1600px] items-center justify-center gap-9 px-8">
             {nav.map((item) => {
               const hasMenu = Boolean(item.columns?.length);

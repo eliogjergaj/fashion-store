@@ -1,7 +1,9 @@
 "use server";
 
 import { z } from "zod";
-import { getCatalog } from "@/lib/data/catalog";
+import { getCatalogFor } from "@/lib/data/catalog";
+import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/config";
+import { dictionaryFor } from "@/lib/i18n/dictionaries";
 import { searchProducts } from "@/lib/catalog/query";
 import { effectivePrice, isOnSale } from "@/lib/format";
 import { createPublicSupabase } from "@/lib/supabase/public";
@@ -38,9 +40,12 @@ export interface FreshLine {
  * Re-reads current price and stock for cart lines so the cart (and the
  * WhatsApp message) always reflects the catalog, not stale browser data.
  */
-export async function refreshCart(input: unknown): Promise<FreshLine[]> {
+/** Server Actions can't read the route's language, so the client passes it (validated). */
+const toLocale = (value: unknown): Locale => (isLocale(value) ? value : DEFAULT_LOCALE);
+
+export async function refreshCart(input: unknown, lang?: unknown): Promise<FreshLine[]> {
   const lines = refreshInput.parse(input);
-  const { products } = await getCatalog();
+  const { products } = await getCatalogFor(toLocale(lang));
   const byId = new Map(products.map((p) => [p.id, p]));
 
   return lines.map(({ productId, variantId }) => {
@@ -86,9 +91,9 @@ export async function refreshCart(input: unknown): Promise<FreshLine[]> {
 
 const idsInput = z.array(z.string().min(1).max(64)).max(200);
 
-export async function getProductsByIds(input: unknown): Promise<Product[]> {
+export async function getProductsByIds(input: unknown, lang?: unknown): Promise<Product[]> {
   const ids = idsInput.parse(input);
-  const { products } = await getCatalog();
+  const { products } = await getCatalogFor(toLocale(lang));
   const byId = new Map(products.map((p) => [p.id, p]));
   return ids.map((id) => byId.get(id)).filter((p): p is Product => Boolean(p));
 }
@@ -102,10 +107,10 @@ export interface Suggestion {
   image: string | null;
 }
 
-export async function searchSuggestions(q: unknown): Promise<Suggestion[]> {
+export async function searchSuggestions(q: unknown, lang?: unknown): Promise<Suggestion[]> {
   const query = z.string().max(80).catch("").parse(q).trim();
   if (query.length < 2) return [];
-  const { products } = await getCatalog();
+  const { products } = await getCatalogFor(toLocale(lang));
   return searchProducts(products, query)
     .slice(0, 6)
     .map((p) => ({
@@ -118,22 +123,25 @@ export async function searchSuggestions(q: unknown): Promise<Suggestion[]> {
     }));
 }
 
-const newsletterInput = z.object({
-  email: z.string().trim().toLowerCase().email("Ju lutem shkruani një email të vlefshëm.").max(254),
-  consent: z.literal(true, { error: "Duhet të pranoni të merrni email-e." }),
-  // Honeypot — real users never fill it.
-  company: z.string().max(0).optional().or(z.literal("")),
-});
+const newsletterInput = (t: ReturnType<typeof dictionaryFor>["newsletter"]) =>
+  z.object({
+    email: z.string().trim().toLowerCase().email(t.emailInvalid).max(254),
+    consent: z.literal(true, { error: t.consentRequired }),
+    // Honeypot — real users never fill it.
+    company: z.string().max(0).optional().or(z.literal("")),
+  });
 
 export type NewsletterResult = { ok: true; message: string } | { ok: false; message: string };
 
 export async function subscribeNewsletter(input: unknown): Promise<NewsletterResult> {
-  const parsed = newsletterInput.safeParse(input);
+  const lang = toLocale((input as { lang?: unknown } | null)?.lang);
+  const t = dictionaryFor(lang).newsletter;
+  const parsed = newsletterInput(t).safeParse(input);
   if (!parsed.success) {
-    return { ok: false, message: parsed.error.issues[0]?.message ?? "Të dhëna të pavlefshme." };
+    return { ok: false, message: parsed.error.issues[0]?.message ?? t.invalid };
   }
   if (!isSupabaseConfigured) {
-    return { ok: true, message: "Faleminderit! (Demo — email-i nuk u ruajt, Supabase nuk është konfiguruar.)" };
+    return { ok: true, message: t.demoSuccess };
   }
   const { error } = await createPublicSupabase()
     .from("newsletter_subscribers")
@@ -142,7 +150,7 @@ export async function subscribeNewsletter(input: unknown): Promise<NewsletterRes
   // 23505 = unique violation → already subscribed; treat as success without revealing it.
   if (error && error.code !== "23505") {
     console.error("[newsletter]", error.message);
-    return { ok: false, message: "Ndodhi një gabim. Ju lutem provoni përsëri." };
+    return { ok: false, message: t.error };
   }
-  return { ok: true, message: "Faleminderit që u abonuat! Do të merrni lajmet dhe ofertat tona." };
+  return { ok: true, message: t.success };
 }

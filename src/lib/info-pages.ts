@@ -1,4 +1,5 @@
 import { siteConfig } from "./config";
+import type { Locale } from "./i18n/config";
 
 export interface InfoPage {
   title: string;
@@ -9,7 +10,7 @@ export interface InfoPage {
 const s = siteConfig.shipping;
 
 /** Static content pages. Edit the text here to match your business policies. */
-export const infoPages: Record<string, InfoPage> = {
+const sq: Record<string, InfoPage> = {
   "how-to-order": {
     title: "Si të porosisni",
     description: "Porosia përmes WhatsApp në pak hapa — pa regjistrim dhe pa pagesë online.",
@@ -37,7 +38,7 @@ export const infoPages: Record<string, InfoPage> = {
     sections: [
       {
         body: [
-          `Dërgesat realizohen brenda ${s.deliveryDays} pas konfirmimit të porosisë në WhatsApp.`,
+          `Dërgesat realizohen brenda ${s.deliveryDays.sq} pas konfirmimit të porosisë në WhatsApp.`,
           `Transporti është falas për porositë mbi €${s.freeThreshold}. Për porositë e tjera, kostoja ju komunikohet në bisedë para konfirmimit.`,
           "Artikujt preorder dërgohen sapo të mbërrijnë — afati tregohet në faqen e produktit.",
         ],
@@ -125,3 +126,129 @@ export const infoPages: Record<string, InfoPage> = {
     ],
   },
 };
+
+const en: Record<string, InfoPage> = {
+  "how-to-order": {
+    title: "How to order",
+    description: "Order via WhatsApp in a few steps — no sign-up and no online payment.",
+    sections: [
+      {
+        body: [
+          "1. Browse the products and open the item you like.",
+          "2. Choose the size, colour and quantity, then tap “Add to bag”. You can add as many products as you like.",
+          "3. Open your bag and check the items.",
+          "4. Tap “Order via WhatsApp”. WhatsApp opens with a ready-made message listing the names, SKU codes, sizes, colours, quantities and prices.",
+          "5. Send the message. Your order counts as received only once you have sent it, and as confirmed only once we reply.",
+        ],
+      },
+      {
+        heading: "What happens next?",
+        body: [
+          "We check availability, confirm the total including shipping and ask for your delivery details in the chat. Our website does not store any personal data.",
+        ],
+      },
+    ],
+  },
+  shipping: {
+    title: "Shipping",
+    description: "Delivery times and shipping costs.",
+    sections: [
+      {
+        body: [
+          `Orders are delivered within ${s.deliveryDays.en} after your order is confirmed on WhatsApp.`,
+          `Shipping is free on orders over €${s.freeThreshold}. For other orders, the cost is shared with you in the chat before confirmation.`,
+          "Preorder items ship as soon as they arrive — the expected date is shown on the product page.",
+        ],
+      },
+    ],
+  },
+  returns: {
+    title: "Returns & exchanges",
+    description: "How to return or exchange an item.",
+    sections: [
+      {
+        body: [
+          `You have ${s.returnDays} days from delivery to return or exchange an item.`,
+          "The item must be unworn, in its original packaging and with its tags.",
+          "To start a return, message us on WhatsApp with the product's SKU code.",
+        ],
+      },
+    ],
+  },
+  "size-guide": {
+    title: "Size guide",
+    description: "An indicative size chart for clothing and shoes.",
+    sections: [
+      { heading: "Clothing (women)", body: ["XS: 32–34 · S: 36 · M: 38 · L: 40 · XL: 42"] },
+      { heading: "Clothing (men)", body: ["S: 46 · M: 48 · L: 50 · XL: 52 · XXL: 54"] },
+      { heading: "Shoes", body: ["Sizes are in the EU system. If you are between two sizes, choose the larger one.", "Questions about sizing? Message us on WhatsApp — we're happy to help."] },
+    ],
+  },
+  contact: {
+    title: "Contact",
+    description: "Get in touch with any question.",
+    sections: [
+      {
+        body: [
+          "The fastest way to reach us is WhatsApp — the button in the corner of the screen opens the chat directly.",
+          siteConfig.contactEmail ? `Email: ${siteConfig.contactEmail}` : "",
+        ].filter(Boolean),
+      },
+    ],
+  },
+  about: {
+    title: "About us",
+    description: `${siteConfig.name} — a careful selection of clothing, shoes and accessories.`,
+    sections: [
+      {
+        body: [
+          `${siteConfig.name} brings a careful selection of clothing, shoes and accessories for women and men.`,
+          "We believe in personal service: every order is confirmed by a member of our team on WhatsApp.",
+        ],
+      },
+    ],
+  },
+  privacy: {
+    title: "Privacy policy",
+    description: "How we handle your data.",
+    sections: [
+      {
+        heading: "What we do NOT store",
+        body: [
+          "This website does not ask for or store your name, phone number, address, passwords or payment details.",
+          "Your bag and wishlist are kept only in your browser (localStorage) and contain only product references.",
+        ],
+      },
+      {
+        heading: "WhatsApp",
+        body: ["When you order, you message us directly on WhatsApp. Any details you share there are used only to process your order."],
+      },
+      {
+        heading: "Newsletter",
+        body: ["Subscribing to the newsletter is optional and separate from orders. We store only your email address, and you can ask us to delete it at any time."],
+      },
+    ],
+  },
+  terms: {
+    title: "Terms of use",
+    description: "The terms that apply to using this website.",
+    sections: [
+      {
+        body: [
+          "Prices and availability shown are for information and are confirmed when your order is confirmed on WhatsApp.",
+          "Opening WhatsApp from the website is not a confirmed order. Orders are confirmed only by our staff.",
+          "Adding products to your bag does not reserve stock.",
+        ],
+      },
+    ],
+  },
+};
+
+const PAGES: Record<Locale, Record<string, InfoPage>> = { sq, en };
+
+/** Slugs are the same in every language. */
+export const INFO_SLUGS = Object.keys(sq);
+
+export function getInfoPage(lang: Locale, slug: string): InfoPage | null {
+  return PAGES[lang][slug] ?? null;
+}

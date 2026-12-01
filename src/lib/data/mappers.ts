@@ -1,12 +1,12 @@
-import type { Banner, Brand, Category, Collection, Product } from "../types";
+import type { Banner, Brand, Category, Collection, ColorOption, Product } from "../types";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Row = Record<string, any>;
 
+// `*` (not a column list) so optional columns such as name_en are picked up
+// when present and never break the query on databases that don't have them yet.
 export const PRODUCT_SELECT = `
-  id, name, slug, sku, gender, description, price, sale_price, status,
-  is_featured, is_new_arrival, is_best_seller, is_preorder, preorder_note,
-  low_stock_threshold, created_at,
+  *,
   brand:brands ( id, name, slug ),
   category:categories ( id, name, slug, department ),
   images:product_images ( id, url, alt, color, sort_order ),
@@ -30,6 +30,9 @@ export function mapProduct(r: Row): Product {
       : null,
     gender: r.gender,
     description: r.description ?? "",
+    nameEn: r.name_en ?? null,
+    descriptionEn: r.description_en ?? null,
+    preorderNoteEn: r.preorder_note_en ?? null,
     price: Number(r.price),
     salePrice: r.sale_price == null ? null : Number(r.sale_price),
     status: r.status,
@@ -67,6 +70,7 @@ export function mapBrand(r: Row): Brand {
     slug: r.slug,
     logoUrl: r.logo_url ?? null,
     description: r.description ?? null,
+    descriptionEn: r.description_en ?? null,
     isFeatured: !!r.is_featured,
     sortOrder: r.sort_order ?? 0,
   };
@@ -76,6 +80,7 @@ export function mapCategory(r: Row): Category {
   return {
     id: r.id,
     name: r.name,
+    nameEn: r.name_en ?? null,
     slug: r.slug,
     department: r.department,
     genders: r.genders ?? [],
@@ -91,6 +96,8 @@ export function mapCollection(r: Row): Collection {
     title: r.title,
     slug: r.slug,
     description: r.description ?? null,
+    titleEn: r.title_en ?? null,
+    descriptionEn: r.description_en ?? null,
     imageUrl: r.image_url ?? null,
     isFeatured: !!r.is_featured,
     sortOrder: r.sort_order ?? 0,
@@ -103,6 +110,10 @@ export function mapBanner(r: Row): Banner {
     title: r.title,
     subtitle: r.subtitle ?? null,
     eyebrow: r.eyebrow ?? null,
+    titleEn: r.title_en ?? null,
+    subtitleEn: r.subtitle_en ?? null,
+    eyebrowEn: r.eyebrow_en ?? null,
+    ctaLabelEn: r.cta_label_en ?? null,
     imageUrl: r.image_url ?? null,
     mobileImageUrl: r.mobile_image_url ?? null,
     ctaLabel: r.cta_label ?? null,
@@ -111,4 +122,8 @@ export function mapBanner(r: Row): Banner {
     theme: r.theme === "light" ? "light" : "dark",
     sortOrder: r.sort_order ?? 0,
   };
+}
+
+export function mapColor(r: Row): ColorOption {
+  return { name: r.name, nameEn: r.name_en ?? null, hex: r.hex ?? null };
 }

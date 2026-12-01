@@ -44,15 +44,17 @@ export default async function AttributesPage() {
             rows={colors}
             columns={[
               { key: "name", label: "Ngjyra" },
+              { key: "nameEn", label: "Anglisht", kind: "muted" },
               { key: "hex", label: "HEX", kind: "color" },
               { key: "sortOrder", label: "Renditja" },
             ]}
             fields={[
               { name: "name", label: "Emri", type: "text", hint: "p.sh. E zezë" },
+              { name: "nameEn", label: "Emri në anglisht", type: "text", hint: "p.sh. Black — shfaqet në faqen angleze" },
               { name: "hex", label: "Kodi i ngjyrës", type: "color" },
               { name: "sortOrder", label: "Renditja", type: "number" },
             ]}
-            empty={{ name: "", hex: "#000000", sortOrder: 0 }}
+            empty={{ name: "", nameEn: "", hex: "#000000", sortOrder: 0 }}
             save={saveColor}
             remove={deleteColor}
           />

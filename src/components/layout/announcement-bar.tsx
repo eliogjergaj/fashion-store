@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useI18n } from "@/components/providers/i18n-provider";
 
 export interface Announcement {
   id: string;
@@ -12,6 +13,7 @@ export interface Announcement {
 }
 
 export function AnnouncementBar({ items }: { items: Announcement[] }) {
+  const { t } = useI18n();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const count = items.length;
@@ -35,7 +37,7 @@ export function AnnouncementBar({ items }: { items: Announcement[] }) {
     >
       <div className="mx-auto flex h-9 max-w-[1600px] items-center justify-between px-2 md:px-8">
         {count > 1 ? (
-          <button className="p-2 opacity-70 transition-opacity hover:opacity-100" onClick={() => setIndex((i) => (i - 1 + count) % count)} aria-label="Njoftimi i mëparshëm">
+          <button className="p-2 opacity-70 transition-opacity hover:opacity-100" onClick={() => setIndex((i) => (i - 1 + count) % count)} aria-label={t.announcementPrev}>
             <ChevronLeft className="size-3.5" strokeWidth={1.5} />
           </button>
         ) : (
@@ -52,7 +54,7 @@ export function AnnouncementBar({ items }: { items: Announcement[] }) {
           )}
         </p>
         {count > 1 ? (
-          <button className="p-2 opacity-70 transition-opacity hover:opacity-100" onClick={() => setIndex((i) => (i + 1) % count)} aria-label="Njoftimi tjetër">
+          <button className="p-2 opacity-70 transition-opacity hover:opacity-100" onClick={() => setIndex((i) => (i + 1) % count)} aria-label={t.announcementNext}>
             <ChevronRight className="size-3.5" strokeWidth={1.5} />
           </button>
         ) : (

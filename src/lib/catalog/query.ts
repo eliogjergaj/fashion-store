@@ -6,13 +6,8 @@ import type { Collection, Gender, Product } from "../types";
 
 export type SortKey = "featured" | "newest" | "price-asc" | "price-desc" | "best-sellers";
 
-export const SORT_OPTIONS: { value: SortKey; label: string }[] = [
-  { value: "featured", label: "Të veçuara" },
-  { value: "newest", label: "Më të rejat" },
-  { value: "price-asc", label: "Çmimi: nga më i ulëti" },
-  { value: "price-desc", label: "Çmimi: nga më i larti" },
-  { value: "best-sellers", label: "Më të shiturat" },
-];
+/** Sort keys in display order. Labels live in the i18n dictionaries (`sort`). */
+export const SORT_KEYS: SortKey[] = ["featured", "newest", "price-asc", "price-desc", "best-sellers"];
 
 export interface CatalogQuery {
   q: string;
@@ -46,7 +41,7 @@ function num(value: string | string[] | undefined): number | null {
 
 export function parseCatalogQuery(params: RawParams): CatalogQuery {
   const sortRaw = (Array.isArray(params.sort) ? params.sort[0] : params.sort) as SortKey | undefined;
-  const sort = SORT_OPTIONS.some((o) => o.value === sortRaw) ? (sortRaw as SortKey) : "featured";
+  const sort = SORT_KEYS.includes(sortRaw as SortKey) ? (sortRaw as SortKey) : "featured";
   const availabilityRaw = Array.isArray(params.availability) ? params.availability[0] : params.availability;
   const pageRaw = num(params.page);
   const q = (Array.isArray(params.q) ? params.q[0] : params.q) ?? "";
@@ -90,20 +85,12 @@ function matchesGender(p: Product, gender: Gender) {
   return p.gender === gender || (gender !== "unisex" && p.gender === "unisex");
 }
 
-/** Reserved collection handles that map to rules instead of curated lists. */
-export const SYSTEM_COLLECTIONS: Record<string, { title: string; description: string }> = {
-  all: { title: "Të gjitha produktet", description: "I gjithë katalogu ynë në një vend." },
-  "new-in": { title: "New In", description: "Artikujt më të rinj që sapo kanë mbërritur." },
-  women: { title: "Women", description: "Veshje, këpucë dhe aksesorë për femra." },
-  men: { title: "Men", description: "Veshje, këpucë dhe aksesorë për meshkuj." },
-  clothing: { title: "Clothing", description: "Veshje për çdo stinë dhe rast." },
-  shoes: { title: "Shoes", description: "Këpucë, atlete dhe çizme." },
-  accessories: { title: "Accessories", description: "Çanta, ora, syze dhe më shumë." },
-  preorder: { title: "Preorder", description: "Rezervoni artikujt përpara se të mbërrijnë." },
-  sale: { title: "Sale", description: "Ulje të veçanta për një kohë të kufizuar." },
-  "best-sellers": { title: "Best Sellers", description: "Artikujt më të kërkuar nga klientët tanë." },
-  featured: { title: "Featured", description: "Përzgjedhja jonë e sezonit." },
-};
+/**
+ * Reserved collection handles that map to rules instead of curated lists.
+ * Titles and descriptions live in the i18n dictionaries (`collections.system`).
+ */
+export const SYSTEM_COLLECTIONS = ["all", "new-in", "women", "men", "clothing", "shoes", "accessories", "preorder", "sale", "best-sellers", "featured"] as const;
+export const isSystemCollection = (handle: string) => (SYSTEM_COLLECTIONS as readonly string[]).includes(handle);
 
 /** Returns the product set for a collection handle, or null if the handle is unknown. */
 export function scopeProducts(

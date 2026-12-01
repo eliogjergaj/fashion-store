@@ -12,9 +12,13 @@ import { WishlistButton } from "./wishlist-button";
 import { buildCartLine, maxQtyFor, variantAvailable } from "@/lib/cart-line";
 import { activeVariants, effectivePrice, formatPrice, uniqueColors, uniqueSizes } from "@/lib/format";
 import type { Product } from "@/lib/types";
+import { useI18n } from "@/components/providers/i18n-provider";
+import { fmt } from "@/lib/i18n/config";
 
 export function PurchasePanel({ product }: { product: Product }) {
   const { addToCart, openCart } = useStore();
+  const { lang, t, href } = useI18n();
+  const tp = t.product;
   const variants = activeVariants(product);
   const colors = uniqueColors(product);
   const sizes = uniqueSizes(product);
@@ -45,7 +49,7 @@ export function PurchasePanel({ product }: { product: Product }) {
     return () => io.disconnect();
   }, []);
 
-  const missing = needsSize && !size ? "Ju lutem zgjidhni madhësinë." : needsColor && !color ? "Ju lutem zgjidhni ngjyrën." : null;
+  const missing = needsSize && !size ? tp.chooseSize : needsColor && !color ? tp.chooseColor : null;
 
   const handleAdd = () => {
     if (missing) {
@@ -54,7 +58,7 @@ export function PurchasePanel({ product }: { product: Product }) {
       return;
     }
     if (!variant || !available) {
-      setError("Ky variant nuk është në stok.");
+      setError(tp.variantOut);
       return;
     }
     setError(null);
@@ -65,24 +69,24 @@ export function PurchasePanel({ product }: { product: Product }) {
   };
 
   const stockLabel = (() => {
-    if (product.isPreorder) return { text: product.preorderNote ? `Preorder — ${product.preorderNote}` : "Preorder", tone: "text-ink" };
+    if (product.isPreorder) return { text: product.preorderNote ? fmt(tp.preorderWith, { note: product.preorderNote }) : tp.preorder, tone: "text-ink" };
     if (!variant) {
       const any = variants.some((v) => v.stock > 0);
-      return any ? { text: "Në stok", tone: "text-whatsapp" } : { text: "Pa stok", tone: "text-sale" };
+      return any ? { text: tp.inStock, tone: "text-whatsapp" } : { text: tp.outOfStock, tone: "text-sale" };
     }
-    if (variant.stock <= 0) return { text: "Pa stok për këtë variant", tone: "text-sale" };
-    if (variant.stock <= product.lowStockThreshold) return { text: `Vetëm ${variant.stock} copë të mbetura`, tone: "text-sale" };
-    return { text: "Në stok", tone: "text-whatsapp" };
+    if (variant.stock <= 0) return { text: tp.variantOutOfStock, tone: "text-sale" };
+    if (variant.stock <= product.lowStockThreshold) return { text: fmt(tp.onlyLeft, { n: variant.stock }), tone: "text-sale" };
+    return { text: tp.inStock, tone: "text-whatsapp" };
   })();
 
   const whatsappItems = variant && available
-    ? [{ name: product.name, brand: product.brand?.name ?? null, sku: variant.sku, size: variant.size, color: variant.color, quantity, unitPrice: effectivePrice(product), url: productUrl(product.slug), isPreorder: product.isPreorder }]
+    ? [{ name: product.name, brand: product.brand?.name ?? null, sku: variant.sku, size: variant.size, color: variant.color, quantity, unitPrice: effectivePrice(product), url: productUrl(product.slug, lang), isPreorder: product.isPreorder }]
     : [];
 
   return (
     <div>
       {product.brand && (
-        <Link href={`/brands/${product.brand.slug}`} className="label link-underline text-stone-500">
+        <Link href={href(`/brands/${product.brand.slug}`)} className="label link-underline text-stone-500">
           {product.brand.name}
         </Link>
       )}
@@ -90,13 +94,15 @@ export function PurchasePanel({ product }: { product: Product }) {
       <div className="mt-4">
         <Price price={product.price} salePrice={product.salePrice} size="lg" showPercent />
       </div>
-      <p className="mt-1 text-xs text-stone-500">SKU: {variant?.sku ?? product.sku}</p>
+      <p className="mt-1 text-xs text-stone-500">
+        {tp.sku}: {variant?.sku ?? product.sku}
+      </p>
 
       {/* Colour */}
       {colors.length > 0 && (
         <fieldset className="mt-8">
           <legend className="label mb-3">
-            Ngjyra: <span className="font-normal normal-case tracking-normal text-stone-600">{color ?? "—"}</span>
+            {tp.color}: <span className="font-normal normal-case tracking-normal text-stone-600">{color ?? "—"}</span>
           </legend>
           <div className="flex flex-wrap gap-2.5">
             {colors.map((c) => {
@@ -110,7 +116,7 @@ export function PurchasePanel({ product }: { product: Product }) {
                     setError(null);
                   }}
                   aria-pressed={color === c.name}
-                  aria-label={`${c.name}${anyStock ? "" : " (pa stok)"}`}
+                  aria-label={`${c.name}${anyStock ? "" : tp.colorSoldOut}`}
                   title={c.name}
                   className={`relative size-9 rounded-full border transition-shadow ${color === c.name ? "border-ink ring-1 ring-ink ring-offset-2" : "border-stone-300 hover:ring-1 hover:ring-stone-400 hover:ring-offset-2"} ${anyStock ? "" : "opacity-40"}`}
                   style={{ backgroundColor: c.hex ?? "#ddd" }}
@@ -128,10 +134,10 @@ export function PurchasePanel({ product }: { product: Product }) {
         <fieldset className="mt-8">
           <div className="mb-3 flex items-center justify-between">
             <legend className="label">
-              Madhësia: <span className="font-normal normal-case tracking-normal text-stone-600">{size ?? "Zgjidhni"}</span>
+              {tp.size}: <span className="font-normal normal-case tracking-normal text-stone-600">{size ?? tp.choose}</span>
             </legend>
-            <Link href="/info/size-guide" className="flex items-center gap-1.5 text-xs text-stone-600 underline-offset-4 hover:underline">
-              <Ruler className="size-3.5" strokeWidth={1.25} /> Udhëzuesi i madhësive
+            <Link href={href("/info/size-guide")} className="flex items-center gap-1.5 text-xs text-stone-600 underline-offset-4 hover:underline">
+              <Ruler className="size-3.5" strokeWidth={1.25} /> {tp.sizeGuide}
             </Link>
           </div>
           <div className="grid grid-cols-4 gap-2 sm:grid-cols-5">
@@ -149,7 +155,7 @@ export function PurchasePanel({ product }: { product: Product }) {
                     setError(null);
                   }}
                   aria-pressed={selected}
-                  aria-label={`Madhësia ${s}${ok ? "" : " — pa stok"}`}
+                  aria-label={`${fmt(tp.sizeLabel, { name: s })}${ok ? "" : tp.soldOutSuffix}`}
                   className={`h-12 border text-sm transition-colors disabled:cursor-not-allowed disabled:text-stone-400 disabled:line-through ${selected ? "border-ink bg-ink text-paper" : "border-stone-300 hover:border-ink"} ${error && !size ? "border-sale" : ""}`}
                 >
                   {s}
@@ -169,7 +175,7 @@ export function PurchasePanel({ product }: { product: Product }) {
           <QuantityStepper value={quantity} max={max} onChange={setQty} />
           <Button size="md" className="min-w-0 flex-1 px-3 sm:px-6" onClick={handleAdd} disabled={Boolean(variant && !available) || (!variant && !missing)} aria-describedby={error ? "pdp-error" : undefined}>
             {added ? <Check className="size-4" strokeWidth={1.5} /> : <ShoppingBag className="size-4" strokeWidth={1.25} />}
-            {added ? "U shtua në shportë" : product.isPreorder ? "Shto si preorder" : "Shto në shportë"}
+            {added ? tp.added : product.isPreorder ? tp.addPreorder : tp.addToCart}
           </Button>
           <WishlistButton productId={product.id} name={product.name} className="flex size-12 shrink-0 items-center justify-center border border-stone-300 transition-colors hover:border-ink" />
         </div>
@@ -182,11 +188,9 @@ export function PurchasePanel({ product }: { product: Product }) {
           items={whatsappItems}
           size="md"
           disabled={Boolean(missing) || !available}
-          disabledReason={needsSize && !size ? "Zgjidhni madhësinë për të porositur." : needsColor && !color ? "Zgjidhni ngjyrën për të porositur." : "Ky variant nuk është në stok."}
+          disabledReason={needsSize && !size ? tp.chooseSizeToOrder : needsColor && !color ? tp.chooseColorToOrder : tp.variantOut}
         />
-        <p className="text-xs leading-relaxed text-stone-500">
-          Porosia dërgohet si mesazh në WhatsApp dhe konfirmohet nga ne. Nuk kërkohet regjistrim apo pagesë online.
-        </p>
+        <p className="text-xs leading-relaxed text-stone-500">{tp.orderNote}</p>
       </div>
 
       {/* Mobile sticky bar */}
@@ -203,9 +207,9 @@ export function PurchasePanel({ product }: { product: Product }) {
             </p>
           </div>
           <Button size="sm" className="h-11" onClick={handleAdd} tabIndex={showSticky ? 0 : -1}>
-            Shto
+            {tp.add}
           </Button>
-          <WhatsAppOrderButton items={whatsappItems} size="md" label="WhatsApp" className="w-auto [&_a]:h-11 [&_button]:h-11 [&_a]:px-4 [&_button]:px-4" disabled={Boolean(missing) || !available} showNotice={false} />
+          <WhatsAppOrderButton items={whatsappItems} size="md" label={t.whatsapp.short} className="w-auto [&_a]:h-11 [&_button]:h-11 [&_a]:px-4 [&_button]:px-4" disabled={Boolean(missing) || !available} showNotice={false} />
         </div>
       </div>
     </div>

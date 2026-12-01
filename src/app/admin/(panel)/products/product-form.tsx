@@ -28,6 +28,9 @@ export interface ProductFormValues {
   categoryId: string;
   gender: "women" | "men" | "unisex";
   description: string;
+  nameEn: string;
+  descriptionEn: string;
+  preorderNoteEn: string;
   price: string;
   salePrice: string;
   status: "draft" | "active" | "archived";
@@ -50,6 +53,9 @@ export const emptyProduct: ProductFormValues = {
   categoryId: "",
   gender: "women",
   description: "",
+  nameEn: "",
+  descriptionEn: "",
+  preorderNoteEn: "",
   price: "",
   salePrice: "",
   status: "draft",
@@ -248,6 +254,18 @@ export function ProductForm({
           </div>
         </Card>
 
+        <Card title="English (opsionale)">
+          <p className="mb-4 text-xs text-stone-500">Shfaqet në faqen angleze të dyqanit. Nëse e lini bosh, shfaqet teksti shqip.</p>
+          <div className="grid grid-cols-1 gap-4">
+            <Field label="Emri në anglisht" error={err("nameEn")} hint="p.sh. Satin Evening Dress">
+              <TextInput {...register("nameEn")} invalid={!!errors.nameEn} />
+            </Field>
+            <Field label="Përshkrimi në anglisht" error={err("descriptionEn")}>
+              <TextArea rows={5} {...register("descriptionEn")} />
+            </Field>
+          </div>
+        </Card>
+
         <Card title={`Fotografitë (${images.fields.length}/20)`}>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {images.fields.map((img, i) => (
@@ -421,6 +439,11 @@ export function ProductForm({
             {isPreorder && (
               <Field label="Shënim preorder" hint="p.sh. “Mbërrin brenda 15 ditëve”">
                 <TextInput {...register("preorderNote")} />
+              </Field>
+            )}
+            {isPreorder && (
+              <Field label="Shënim preorder (anglisht)" hint="p.sh. “Arrives within 15 days”">
+                <TextInput {...register("preorderNoteEn")} />
               </Field>
             )}
             <Field label="Pragu i stokut të ulët" hint="“Limited stock” shfaqet kur stoku total është ≤ kësaj vlere.">

@@ -112,6 +112,9 @@ export async function saveProduct(input: unknown): Promise<ActionResult> {
     category_id: p.categoryId,
     gender: p.gender,
     description: p.description,
+    name_en: p.nameEn,
+    description_en: p.descriptionEn,
+    preorder_note_en: p.isPreorder ? p.preorderNoteEn : null,
     price: p.price,
     sale_price: p.salePrice,
     status: p.status,
@@ -264,6 +267,7 @@ export async function saveCategory(input: unknown): Promise<ActionResult> {
   const c = parsed.data;
   const { data, error } = await upsertRow("categories", c.id, {
     name: c.name,
+    name_en: c.nameEn,
     slug: c.slug,
     department: c.department,
     genders: c.genders,
@@ -286,6 +290,7 @@ export async function saveBrand(input: unknown): Promise<ActionResult> {
     name: b.name,
     slug: b.slug,
     description: b.description,
+    description_en: b.descriptionEn,
     logo_url: b.logoUrl,
     is_featured: b.isFeatured,
     sort_order: b.sortOrder,
@@ -313,12 +318,13 @@ export async function saveColor(input: unknown): Promise<ActionResult> {
   const parsed = colorInput.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
   const c = parsed.data;
-  const { error } = await upsertRow("colors", c.id, { name: c.name, hex: c.hex, sort_order: c.sortOrder });
+  const { error } = await upsertRow("colors", c.id, { name: c.name, name_en: c.nameEn, hex: c.hex, sort_order: c.sortOrder });
   if (error) return dbError(error);
-  return done("Ngjyra u ruajt.", []);
+  // Colour names are shown (translated) in the store, so refresh the catalog.
+  return done("Ngjyra u ruajt.", [CATALOG_TAG]);
 }
 export async function deleteColor(id: string) {
-  return deleteRow("colors", id, [], "Ngjyra u fshi.");
+  return deleteRow("colors", id, [CATALOG_TAG], "Ngjyra u fshi.");
 }
 
 export async function saveBanner(input: unknown): Promise<ActionResult> {
@@ -330,6 +336,10 @@ export async function saveBanner(input: unknown): Promise<ActionResult> {
     eyebrow: b.eyebrow,
     title: b.title,
     subtitle: b.subtitle,
+    eyebrow_en: b.eyebrowEn,
+    title_en: b.titleEn,
+    subtitle_en: b.subtitleEn,
+    cta_label_en: b.ctaLabelEn,
     image_url: b.imageUrl,
     mobile_image_url: b.mobileImageUrl,
     cta_label: b.ctaLabel,
@@ -353,8 +363,10 @@ export async function saveCollection(input: unknown): Promise<ActionResult> {
   const c = parsed.data;
   const { data, error } = await upsertRow("collections", c.id, {
     title: c.title,
+    title_en: c.titleEn,
     slug: c.slug,
     description: c.description,
+    description_en: c.descriptionEn,
     image_url: c.imageUrl,
     is_featured: c.isFeatured,
     is_active: c.isActive,

@@ -50,7 +50,7 @@ export async function adminTaxonomy(db: DB) {
       productCount: r.collection_products?.[0]?.count ?? 0,
     })),
     sizes: (sizes.data ?? []).map((r: any) => ({ id: r.id as string, label: r.label as string, sizeGroup: r.size_group as string, sortOrder: r.sort_order as number })),
-    colors: (colors.data ?? []).map((r: any) => ({ id: r.id as string, name: r.name as string, hex: (r.hex as string) ?? "", sortOrder: r.sort_order as number })),
+    colors: (colors.data ?? []).map((r: any) => ({ id: r.id as string, name: r.name as string, nameEn: (r.name_en as string) ?? "", hex: (r.hex as string) ?? "", sortOrder: r.sort_order as number })),
   };
 }
 

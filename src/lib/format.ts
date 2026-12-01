@@ -58,8 +58,3 @@ export function slugify(input: string): string {
     .slice(0, 96);
 }
 
-export const genderLabels: Record<string, string> = {
-  women: "Femra",
-  men: "Meshkuj",
-  unisex: "Unisex",
-};

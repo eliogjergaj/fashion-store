@@ -27,11 +27,12 @@ export default async function BrandsAdminPage() {
           { name: "name", label: "Emri", type: "text" },
           { name: "slug", label: "Slug", type: "slug", from: "name", hint: "/brands/slug" },
           { name: "description", label: "Përshkrimi", type: "textarea" },
+          { name: "descriptionEn", label: "Përshkrimi në anglisht", type: "textarea", hint: "Opsionale — shfaqet në faqen angleze. Bosh = teksti shqip." },
           { name: "logoUrl", label: "Logo (opsionale)", type: "image", folder: "brands", aspect: "aspect-[2/1]", hint: "PNG me sfond transparent. Pa logo shfaqet emri." },
           { name: "isFeatured", label: "Featured në faqen kryesore", type: "checkbox" },
           { name: "sortOrder", label: "Renditja", type: "number" },
         ]}
-        empty={{ name: "", slug: "", description: "", logoUrl: "", isFeatured: false, sortOrder: 0 }}
+        empty={{ name: "", slug: "", description: "", descriptionEn: "", logoUrl: "", isFeatured: false, sortOrder: 0 }}
         save={saveBrand}
         remove={deleteBrand}
       />

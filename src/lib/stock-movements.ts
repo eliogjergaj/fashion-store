@@ -34,7 +34,7 @@ export const MAX_MOVEMENT_QTY = 100000;
 export const MAX_NOTE_LENGTH = 300;
 
 /** The store's local time zone: day boundaries ("today") are computed here. */
-export const STORE_TIME_ZONE = "Europe/Tirane";
+const STORE_TIME_ZONE = "Europe/Tirane";
 
 const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 

@@ -16,7 +16,7 @@ export default async function NewsletterPage() {
         title="Newsletter"
         description={`${subscribers.length} abonentë. Abonimi është opsional dhe i ndarë plotësisht nga porositë.`}
         actions={
-          <a href="/admin/newsletter/export" className="flex items-center gap-2 border border-ink px-4 py-2 text-xs tracking-wide uppercase hover:bg-ink hover:text-paper">
+          <a href="/admin/newsletter/export" download className="flex items-center gap-2 border border-ink px-4 py-2 text-xs tracking-wide uppercase hover:bg-ink hover:text-paper">
             <Download className="size-3.5" /> Eksporto CSV
           </a>
         }

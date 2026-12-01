@@ -1,5 +1,5 @@
 export type Gender = "women" | "men" | "unisex";
-export type ProductStatus = "draft" | "active" | "archived";
+type ProductStatus = "draft" | "active" | "archived";
 export type Department = "clothing" | "shoes" | "accessories";
 export type BannerPlacement = "hero" | "promo" | "campaign" | "announcement" | "menu_women" | "menu_men";
 
@@ -18,6 +18,8 @@ export interface Brand {
   slug: string;
   logoUrl: string | null;
   description: string | null;
+  /** Optional English translations (fall back to the Albanian field). */
+  descriptionEn?: string | null;
   isFeatured: boolean;
   sortOrder: number;
 }
@@ -25,6 +27,7 @@ export interface Brand {
 export interface Category {
   id: string;
   name: string;
+  nameEn?: string | null;
   slug: string;
   department: Department;
   /** Which gender menus this category appears in. */
@@ -62,6 +65,9 @@ export interface Product {
   category: Pick<Category, "id" | "name" | "slug" | "department"> | null;
   gender: Gender;
   description: string;
+  nameEn?: string | null;
+  descriptionEn?: string | null;
+  preorderNoteEn?: string | null;
   price: number;
   salePrice: number | null;
   status: ProductStatus;
@@ -82,6 +88,10 @@ export interface Banner {
   title: string;
   subtitle: string | null;
   eyebrow: string | null;
+  titleEn?: string | null;
+  subtitleEn?: string | null;
+  eyebrowEn?: string | null;
+  ctaLabelEn?: string | null;
   imageUrl: string | null;
   mobileImageUrl: string | null;
   ctaLabel: string | null;
@@ -96,9 +106,18 @@ export interface Collection {
   title: string;
   slug: string;
   description: string | null;
+  titleEn?: string | null;
+  descriptionEn?: string | null;
   imageUrl: string | null;
   isFeatured: boolean;
   sortOrder: number;
+}
+
+/** Colour option with its English name, used to translate variant colours. */
+export interface ColorOption {
+  name: string;
+  nameEn: string | null;
+  hex: string | null;
 }
 
 export interface Catalog {
@@ -106,6 +125,7 @@ export interface Catalog {
   brands: Brand[];
   categories: Category[];
   collections: Collection[];
+  colors?: ColorOption[];
 }
 
 /** What the browser stores for a cart line — no personal data, only references. */
@@ -126,10 +146,3 @@ export interface CartLine {
   };
 }
 
-/** Fresh, server-verified view of a cart line. */
-export interface ResolvedCartLine extends CartLine {
-  available: boolean;
-  stock: number;
-  isPreorder: boolean;
-  compareAtPrice: number | null;
-}

@@ -13,7 +13,7 @@ const supabaseHost = (() => {
 })();
 
 /** Only hosts configured in next.config images.remotePatterns are accepted. */
-export function isAllowedImageUrl(url: string): boolean {
+function isAllowedImageUrl(url: string): boolean {
   try {
     const u = new URL(url);
     if (u.protocol !== "https:") return false;
@@ -40,9 +40,9 @@ const optionalText = (max: number) =>
 
 const money = z.coerce.number({ error: "Çmim i pavlefshëm." }).min(0, "Çmimi s'mund të jetë negativ.").max(1_000_000).multipleOf(0.01, "Maksimumi 2 shifra pas presjes.");
 
-export const slugSchema = z.string().trim().toLowerCase().min(1, "Slug-u është i detyrueshëm.").max(96).regex(slugRe, "Vetëm shkronja të vogla, numra dhe viza (p.sh. fustan-midi).");
+const slugSchema = z.string().trim().toLowerCase().min(1, "Slug-u është i detyrueshëm.").max(96).regex(slugRe, "Vetëm shkronja të vogla, numra dhe viza (p.sh. fustan-midi).");
 
-export const productImageInput = z.object({
+const productImageInput = z.object({
   id: z.string().uuid().optional(),
   url: imageUrl,
   storagePath: z.string().max(300).nullable().optional(),
@@ -50,7 +50,7 @@ export const productImageInput = z.object({
   color: optionalText(60),
 });
 
-export const variantInput = z.object({
+const variantInput = z.object({
   id: z.string().uuid().optional(),
   sku: z.string().trim().min(1, "SKU e variantit mungon.").max(80),
   size: optionalText(40),
@@ -70,6 +70,17 @@ export const productInput = z
     categoryId: z.union([z.literal(""), z.string().uuid()]).transform((v) => v || null),
     gender: z.enum(["women", "men", "unisex"]),
     description: z.string().trim().max(5000).default(""),
+    // Optional English versions (empty = the Albanian text is shown).
+    nameEn: z
+      .string()
+      .trim()
+      .max(160)
+      .refine((v) => v === "" || v.length >= 2, "Emri në anglisht duhet të ketë të paktën 2 shkronja.")
+      .optional()
+      .default("")
+      .transform((v) => v || null),
+    descriptionEn: optionalText(5000).optional().default(null),
+    preorderNoteEn: optionalText(160).optional().default(null),
     price: money,
     salePrice: z
       .union([z.literal(""), z.null(), money])
@@ -101,11 +112,11 @@ export const productInput = z
       skus.add(sku);
     });
   });
-export type ProductInput = z.input<typeof productInput>;
 
 export const categoryInput = z.object({
   id: z.string().uuid().optional(),
   name: z.string().trim().min(1, "Emri mungon.").max(80),
+  nameEn: optionalText(80).optional(),
   slug: slugSchema,
   department: z.enum(["clothing", "shoes", "accessories"]),
   genders: z.array(z.enum(["women", "men", "unisex"])).min(1, "Zgjidhni të paktën një gjini."),
@@ -119,6 +130,7 @@ export const brandInput = z.object({
   name: z.string().trim().min(1, "Emri mungon.").max(80),
   slug: slugSchema,
   description: optionalText(500),
+  descriptionEn: optionalText(500).optional(),
   logoUrl: optionalImageUrl,
   isFeatured: z.boolean(),
   sortOrder: z.coerce.number().int().min(0).max(10000),
@@ -134,6 +146,7 @@ export const sizeInput = z.object({
 export const colorInput = z.object({
   id: z.string().uuid().optional(),
   name: z.string().trim().min(1, "Emri mungon.").max(60),
+  nameEn: optionalText(60).optional(),
   hex: z.union([z.literal(""), z.string().regex(hexRe, "Format #RRGGBB.")]).transform((v) => v || null),
   sortOrder: z.coerce.number().int().min(0).max(10000),
 });
@@ -152,6 +165,10 @@ export const bannerInput = z
     eyebrow: optionalText(60),
     title: z.string().trim().min(1, "Titulli mungon.").max(160),
     subtitle: optionalText(300),
+    eyebrowEn: optionalText(60).optional(),
+    titleEn: optionalText(160).optional(),
+    subtitleEn: optionalText(300).optional(),
+    ctaLabelEn: optionalText(40).optional(),
     imageUrl: optionalImageUrl,
     mobileImageUrl: optionalImageUrl,
     ctaLabel: optionalText(40),
@@ -175,6 +192,8 @@ export const collectionInput = z.object({
     "Ky slug është i rezervuar nga sistemi.",
   ),
   description: optionalText(500),
+  titleEn: optionalText(120).optional(),
+  descriptionEn: optionalText(500).optional(),
   imageUrl: optionalImageUrl,
   isFeatured: z.boolean(),
   isActive: z.boolean(),

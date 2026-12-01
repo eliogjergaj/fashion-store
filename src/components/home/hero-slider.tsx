@@ -5,8 +5,11 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Banner } from "@/lib/types";
 import { buttonClasses } from "@/components/ui/button";
+import { useI18n } from "@/components/providers/i18n-provider";
+import { fmt } from "@/lib/i18n/config";
 
 export function HeroSlider({ banners }: { banners: Banner[] }) {
+  const { t } = useI18n();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const count = banners.length;
@@ -22,7 +25,7 @@ export function HeroSlider({ banners }: { banners: Banner[] }) {
   return (
     <section
       aria-roledescription="carousel"
-      aria-label="Kampanjat kryesore"
+      aria-label={t.home.heroLabel}
       className="relative h-[78svh] min-h-[520px] w-full overflow-hidden bg-ink md:h-[86vh] md:max-h-[920px]"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
@@ -35,7 +38,7 @@ export function HeroSlider({ banners }: { banners: Banner[] }) {
             key={b.id}
             role="group"
             aria-roledescription="slide"
-            aria-label={`${i + 1} nga ${count}`}
+            aria-label={fmt(t.home.slideOf, { n: i + 1, total: count })}
             aria-hidden={!active}
             className={`absolute inset-0 transition-opacity duration-[1.2s] ease-[var(--ease-soft)] ${active ? "z-10 opacity-100" : "z-0 opacity-0"}`}
           >
@@ -79,12 +82,12 @@ export function HeroSlider({ banners }: { banners: Banner[] }) {
       })}
 
       {count > 1 && (
-        <div className="absolute right-5 bottom-6 z-20 flex items-center gap-3 md:right-12 md:bottom-10">
+        <div className="absolute bottom-6 left-5 z-20 flex items-center gap-3 md:right-12 md:bottom-10 md:left-auto">
           {banners.map((b, i) => (
             <button
               key={b.id}
               onClick={() => setIndex(i)}
-              aria-label={`Shko te slide ${i + 1}`}
+              aria-label={fmt(t.home.goToSlide, { n: i + 1 })}
               aria-current={i === index}
               className="group py-2"
             >

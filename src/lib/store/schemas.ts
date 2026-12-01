@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const MAX_LINE_QTY = 20;
 
-export const cartLineSchema = z.object({
+const cartLineSchema = z.object({
   productId: z.string().min(1).max(64),
   variantId: z.string().min(1).max(64),
   quantity: z.number().int().min(1).max(MAX_LINE_QTY),
@@ -20,7 +20,7 @@ export const cartLineSchema = z.object({
 
 export const cartSchema = z.array(cartLineSchema).max(50);
 
-export const wishlistItemSchema = z.object({
+const wishlistItemSchema = z.object({
   productId: z.string().min(1).max(64),
   addedAt: z.number(),
 });

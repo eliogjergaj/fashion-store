@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { refreshCart, type FreshLine } from "@/app/actions/storefront";
 import { useStore } from "@/components/providers/store-provider";
+import { useI18n } from "@/components/providers/i18n-provider";
+import { fmt } from "@/lib/i18n/config";
 import type { CartLine } from "@/lib/types";
 
 export interface ViewLine extends CartLine {
@@ -22,6 +24,7 @@ export interface ViewLine extends CartLine {
  */
 export function useResolvedCart(active = true) {
   const { cart, patchSnapshots, hydrated } = useStore();
+  const { lang, t } = useI18n();
   const [fresh, setFresh] = useState<Map<string, FreshLine>>(new Map());
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
@@ -37,7 +40,7 @@ export function useResolvedCart(active = true) {
     });
     // eslint-disable-next-line react-hooks/set-state-in-effect -- loading flag for an async fetch
     setLoading(true);
-    refreshCart(refs)
+    refreshCart(refs, lang)
       .then((rows) => {
         if (cancelled) return;
         setError(false);
@@ -64,7 +67,7 @@ export function useResolvedCart(active = true) {
     return () => {
       cancelled = true;
     };
-  }, [key, active, hydrated, patchSnapshots]);
+  }, [key, active, hydrated, patchSnapshots, lang]);
 
   const lines: ViewLine[] = useMemo(
     () =>
@@ -75,13 +78,13 @@ export function useResolvedCart(active = true) {
         let orderQty = line.quantity;
         if (f && !f.found) {
           orderable = false;
-          issue = "Ky produkt nuk është më i disponueshëm.";
+          issue = t.cart.notAvailable;
         } else if (f && !f.available) {
           orderable = false;
-          issue = "Momentalisht pa stok.";
+          issue = t.cart.noStock;
         } else if (f && !f.isPreorder && f.stock < line.quantity) {
           orderQty = f.stock;
-          issue = `Vetëm ${f.stock} copë në stok.`;
+          issue = fmt(t.cart.onlyN, { n: f.stock });
         }
         return {
           ...line,
@@ -93,7 +96,7 @@ export function useResolvedCart(active = true) {
           issue,
         };
       }),
-    [cart, fresh],
+    [cart, fresh, t],
   );
 
   const orderable = lines.filter((l) => l.orderable && l.orderQty > 0);
