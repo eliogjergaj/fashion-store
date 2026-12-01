@@ -113,7 +113,7 @@ Ndryshuat katalogun demo? Rigjeneroni seed-in: `npm run db:seed:generate`.
 
 ```
 src/
-  app/(store)/            dyqani: ballina, collections, products, search, brands, cart, wishlist, info
+  app/(store)/            dyqani: faqja kryesore, collections, products, search, brands, cart, wishlist, info
   app/admin/              login, (panel)/… faqet e adminit, actions.ts (Server Actions)
   app/actions/            Server Actions publike (rifreskimi i shportës, kërkimi, newsletter)
   components/             layout, product, catalog, cart, home, admin, ui
