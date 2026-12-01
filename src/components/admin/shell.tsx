@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  ArrowLeftRight,
   BadgePercent,
   Boxes,
   ExternalLink,
@@ -37,6 +38,7 @@ const groups = [
       { href: "/admin/products", label: "Produktet", icon: Package },
       { href: "/admin/products/new", label: "Shto produkt", icon: Plus },
       { href: "/admin/inventory", label: "Stoku", icon: Boxes },
+      { href: "/admin/stock-movements", label: "Lëvizjet e stokut", icon: ArrowLeftRight },
       { href: "/admin/pricing", label: "Çmimet & uljet", icon: BadgePercent },
       { href: "/admin/categories", label: "Kategoritë", icon: FolderTree },
       { href: "/admin/brands", label: "Markat", icon: Tag },

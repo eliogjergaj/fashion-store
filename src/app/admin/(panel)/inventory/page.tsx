@@ -1,6 +1,7 @@
 import { requireAdmin } from "@/lib/auth";
 import { adminListProducts } from "@/lib/data/admin";
 import { PageHeader } from "@/components/admin/shell";
+import { ButtonLink } from "@/components/ui/button";
 import { InventoryTable, type InventoryRow } from "./inventory-table";
 
 // Per-request admin page (auth): navigations are allowed to block.
@@ -28,7 +29,11 @@ export default async function InventoryPage({ searchParams }: PageProps<"/admin/
   const filter = typeof sp.filter === "string" ? sp.filter : "";
   return (
     <>
-      <PageHeader title="Stoku" description="Përditësoni sasitë pas konfirmimit të porosive në WhatsApp. Shporta e klientëve nuk rezervon stok." />
+      <PageHeader
+        title="Stoku"
+        description="Gjendja aktuale e çdo varianti. Për shitjet dhe furnizimet e përditshme përdorni “Lëvizjet e stokut”: aty mjafton të shkruani sasinë dhe ruhet historiku. Ndryshimet direkte këtu regjistrohen si korrigjime."
+        actions={<ButtonLink href="/admin/stock-movements" size="sm">Lëvizjet e stokut</ButtonLink>}
+      />
       <InventoryTable key={filter} rows={rows} initialFilter={filter} />
     </>
   );

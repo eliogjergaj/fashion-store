@@ -199,3 +199,126 @@ test("admin_save_product is denied for non-admins", async () => {
 test("storage: only admins may upload product images", async () => {
   await assert.rejects(as("anon", null, "insert into storage.objects (bucket_id, name) values ('product-images', 'x.jpg')"), /permission denied|row-level/);
 });
+
+// ---------------------------------------------------------------------------
+// Stock movements (0003)
+// ---------------------------------------------------------------------------
+async function twoVariants() {
+  const r = await db.query<{ id: string; sku: string; quantity: number }>(
+    "select v.id, v.sku, i.quantity from public.product_variants v join public.inventory i on i.variant_id = v.id order by v.sku limit 2",
+  );
+  await db.exec(`update public.inventory set quantity = 5 where variant_id in ('${r.rows[0].id}', '${r.rows[1].id}')`);
+  return r.rows.map((v) => v.id) as [string, string];
+}
+const stockOf = async (id: string) =>
+  (await db.query<{ q: number }>("select quantity as q from public.inventory where variant_id = $1", [id])).rows[0].q;
+const record = (uid: string, type: string, items: unknown, note: string | null = null) =>
+  as("authenticated", uid, "select public.admin_record_stock_movements($1, $2::jsonb, $3) as r", [type, JSON.stringify(items), note]);
+
+test("stock movements: sale lowers and receipt raises stock, with history", async () => {
+  const [a, b] = await twoVariants();
+  const before = (await db.query<{ n: number }>("select count(*)::int as n from public.stock_movements where movement_type <> 'adjustment'")).rows[0].n;
+
+  const sale = await record(ADMIN, "out", [{ variant_id: a, quantity: 2 }, { variant_id: b, quantity: 5 }], "  Porosi WhatsApp  ");
+  assert.deepEqual((sale.rows[0].r as { stock_before: number; stock_after: number }[]).map((x) => [x.stock_before, x.stock_after]), [[5, 3], [5, 0]]);
+  assert.equal(await stockOf(a), 3);
+  assert.equal(await stockOf(b), 0);
+
+  await record(ADMIN, "in", [{ variant_id: b, quantity: 10 }]);
+  assert.equal(await stockOf(b), 10);
+
+  const rows = await as("authenticated", ADMIN,
+    "select movement_type, delta, stock_before, stock_after, note, created_by, created_by_email, product_name, sku from public.stock_movements where movement_type <> 'adjustment' order by seq");
+  assert.equal(rows.rows.length, before + 3);
+  const mine = rows.rows.slice(-3);
+  assert.deepEqual(mine.map((m) => [m.movement_type, m.delta, m.stock_before, m.stock_after]), [["out", -2, 5, 3], ["out", -5, 5, 0], ["in", 10, 0, 10]]);
+  assert.equal(mine[0].note, "Porosi WhatsApp", "note trimmed");
+  assert.equal(mine[2].note, null);
+  assert.equal(mine[0].created_by, ADMIN);
+  assert.equal(mine[0].created_by_email, "admin@example.com");
+  assert.ok(mine[0].product_name && mine[0].sku, "snapshot stored");
+});
+
+test("stock movements: the same variant twice in one batch is applied in order", async () => {
+  const [a] = await twoVariants();
+  await record(ADMIN, "out", [{ variant_id: a, quantity: 2 }, { variant_id: a, quantity: 3 }]);
+  assert.equal(await stockOf(a), 0);
+  await assert.rejects(record(ADMIN, "out", [{ variant_id: a, quantity: 1 }]), /insufficient_stock/);
+});
+
+test("stock movements: overselling is refused and nothing in the batch is saved", async () => {
+  const [a, b] = await twoVariants();
+  const count = async () => (await db.query<{ n: number }>("select count(*)::int as n from public.stock_movements")).rows[0].n;
+  const n = await count();
+  await assert.rejects(record(ADMIN, "out", [{ variant_id: a, quantity: 1 }, { variant_id: b, quantity: 6 }]), /insufficient_stock:[^:]+:5:6/);
+  assert.equal(await stockOf(a), 5, "first line rolled back");
+  assert.equal(await stockOf(b), 5);
+  assert.equal(await count(), n, "no history rows written");
+});
+
+test("stock movements: invalid input is rejected", async () => {
+  const [a] = await twoVariants();
+  await assert.rejects(record(ADMIN, "out", []), /no_items/);
+  await assert.rejects(record(ADMIN, "sell", [{ variant_id: a, quantity: 1 }]), /invalid_type/);
+  await assert.rejects(record(ADMIN, "in", [{ variant_id: a, quantity: 0 }]), /invalid_item/);
+  await assert.rejects(record(ADMIN, "in", [{ variant_id: a, quantity: -3 }]), /invalid_item/);
+  await assert.rejects(record(ADMIN, "in", [{ variant_id: a, quantity: 1.5 }]), /invalid_item/);
+  await assert.rejects(record(ADMIN, "in", [{ variant_id: "not-a-uuid", quantity: 1 }]), /invalid_item/);
+  await assert.rejects(record(ADMIN, "in", [{ variant_id: "00000000-0000-4000-8000-0000000000ff", quantity: 1 }]), /variant_not_found/);
+  await assert.rejects(record(ADMIN, "in", [{ variant_id: a, quantity: 1 }], "x".repeat(301)), /note_too_long/);
+  assert.equal(await stockOf(a), 5);
+});
+
+test("stock movements: only admins can record or read, nobody can forge or edit history", async () => {
+  const [a] = await twoVariants();
+  await assert.rejects(record(USER, "in", [{ variant_id: a, quantity: 1 }]), /not authorized/);
+  await assert.rejects(as("anon", null, "select public.admin_record_stock_movements('in', '[]'::jsonb, null)"), /permission denied/);
+  assert.equal(await stockOf(a), 5);
+
+  await assert.rejects(as("anon", null, "select * from public.stock_movements"), /permission denied/);
+  assert.equal((await as("authenticated", USER, "select * from public.stock_movements")).rows.length, 0);
+
+  const forge = `insert into public.stock_movements (product_name, sku, movement_type, delta, stock_before, stock_after) values ('x', 'x', 'in', 1, 0, 1)`;
+  await assert.rejects(as("authenticated", ADMIN, forge), /permission denied/);
+  await assert.rejects(as("authenticated", ADMIN, "update public.stock_movements set delta = 99"), /permission denied/);
+  await assert.rejects(as("authenticated", ADMIN, "delete from public.stock_movements"), /permission denied/);
+  await assert.rejects(as("authenticated", ADMIN, "select public.log_inventory_adjustment()"), /permission denied|trigger/);
+});
+
+test("stock movements: direct stock edits are logged as adjustments", async () => {
+  const [a] = await twoVariants();
+  const adjustments = async () =>
+    (await db.query<{ n: number }>(
+      "select count(*)::int as n from public.stock_movements where variant_id = $1 and movement_type = 'adjustment'", [a],
+    )).rows[0].n;
+  const setTo12 = `update public.inventory set quantity = 12 where variant_id = '${a}'`;
+  const n = await adjustments();
+  await as("authenticated", ADMIN, setTo12);
+  assert.equal(await adjustments(), n + 1);
+  const r = await as("authenticated", ADMIN,
+    `select delta, stock_before, stock_after, created_by, note from public.stock_movements where variant_id = '${a}' order by seq desc limit 1`);
+  assert.deepEqual([r.rows[0].delta, r.rows[0].stock_before, r.rows[0].stock_after, r.rows[0].created_by], [7, 5, 12, ADMIN]);
+  assert.equal(r.rows[0].note, "Ndryshim direkt i stokut");
+  await as("authenticated", ADMIN, setTo12);
+  assert.equal(await adjustments(), n + 1, "unchanged quantity is not logged");
+  // Movements recorded through the function are not double-logged as adjustments.
+  await record(ADMIN, "out", [{ variant_id: a, quantity: 2 }]);
+  assert.equal(await adjustments(), n + 1);
+  assert.equal(await stockOf(a), 10);
+});
+
+test("stock movements: history survives deleting the product", async () => {
+  const p = await db.query<{ id: string; vid: string; name: string }>(
+    "select p.id, v.id as vid, p.name from public.products p join public.product_variants v on v.product_id = p.id order by p.slug desc limit 1",
+  );
+  const { id, vid, name } = p.rows[0];
+  await db.exec(`update public.inventory set quantity = 0 where variant_id = '${vid}'`);
+  await record(ADMIN, "in", [{ variant_id: vid, quantity: 4 }]);
+  await as("authenticated", ADMIN, `delete from public.products where id = '${id}'`);
+  const r = await db.query<{ variant_id: string | null; product_id: string | null; product_name: string }>(
+    "select variant_id, product_id, product_name from public.stock_movements where product_name = $1 and movement_type = 'in' and delta = 4", [name],
+  );
+  assert.ok(r.rows.length >= 1);
+  assert.equal(r.rows.at(-1)!.variant_id, null);
+  assert.equal(r.rows.at(-1)!.product_id, null);
+});

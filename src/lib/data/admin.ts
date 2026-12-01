@@ -1,6 +1,7 @@
 import "server-only";
 import type { AdminSession } from "../auth";
 import { mapBanner, mapBrand, mapCategory, mapCollection, mapProduct, PRODUCT_SELECT } from "./mappers";
+import { isMissingMigration, type MovementType, type StockMovement } from "../stock-movements";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type DB = AdminSession["supabase"];
@@ -68,4 +69,32 @@ export async function adminSubscribers(db: DB) {
   const { data, error } = await db.from("newsletter_subscribers").select("id, email, created_at").order("created_at", { ascending: false }).limit(10000);
   if (error) throw new Error(error.message);
   return (data ?? []) as { id: string; email: string; created_at: string }[];
+}
+
+export const STOCK_MOVEMENTS_LIMIT = 2000;
+
+/**
+ * Stock movements in [from, to), newest first. `missing` is true when the 0003
+ * migration has not been run yet, so the page can explain what to do.
+ */
+export async function adminStockMovements(
+  db: DB,
+  { from, to, type }: { from: string; to: string; type?: MovementType | "" },
+): Promise<{ rows: StockMovement[]; missing: boolean; truncated: boolean }> {
+  let query = db
+    .from("stock_movements")
+    .select("id, seq, variant_id, product_id, product_name, sku, size, color, movement_type, delta, stock_before, stock_after, note, created_by_email, created_at")
+    .gte("created_at", from)
+    .lt("created_at", to)
+    .order("created_at", { ascending: false })
+    .order("seq", { ascending: false })
+    .limit(STOCK_MOVEMENTS_LIMIT);
+  if (type) query = query.eq("movement_type", type);
+  const { data, error } = await query;
+  if (error) {
+    if (isMissingMigration(error)) return { rows: [], missing: true, truncated: false };
+    throw new Error(error.message);
+  }
+  const rows = (data ?? []) as StockMovement[];
+  return { rows, missing: false, truncated: rows.length >= STOCK_MOVEMENTS_LIMIT };
 }

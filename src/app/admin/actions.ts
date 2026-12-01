@@ -7,6 +7,7 @@ import { assertAdmin } from "@/lib/auth";
 import { CATALOG_TAG, CONTENT_TAG } from "@/lib/config";
 import { STORAGE_BUCKET } from "@/lib/supabase/env";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { MAX_MOVEMENT_QTY, MAX_NOTE_LENGTH, mergeMovementItems, movementErrorMessage } from "@/lib/stock-movements";
 import {
   bannerInput,
   brandInput,
@@ -382,4 +383,53 @@ export async function setCollectionProducts(input: unknown): Promise<ActionResul
 
 export async function deleteSubscriber(id: string) {
   return deleteRow("newsletter_subscribers", id, [], "Abonenti u fshi.");
+}
+
+// ---------------------------------------------------------------------------
+// Stock movements ("Lëvizjet e stokut")
+// ---------------------------------------------------------------------------
+const stockMovementInput = z.object({
+  type: z.enum(["in", "out"], { message: "Zgjidhni llojin e lëvizjes." }),
+  note: z.string().trim().max(MAX_NOTE_LENGTH, `Shënimi duhet të ketë maksimumi ${MAX_NOTE_LENGTH} karaktere.`).optional().default(""),
+  items: z
+    .array(
+      z.object({
+        variantId: uuid,
+        quantity: z.coerce
+          .number({ message: "Sasia duhet të jetë numër." })
+          .int("Sasia duhet të jetë numër i plotë.")
+          .min(1, "Sasia duhet të jetë të paktën 1.")
+          .max(MAX_MOVEMENT_QTY, "Sasia është shumë e madhe."),
+      }),
+    )
+    .min(1, "Shënoni sasinë për të paktën një variant.")
+    .max(500, "Shumë rreshta njëherësh (maksimumi 500)."),
+});
+
+/**
+ * Records units sold (out) or received (in). The database function applies all
+ * lines atomically, refuses overselling and writes the history.
+ */
+export async function recordStockMovements(input: unknown): Promise<ActionResult> {
+  const { supabase } = await assertAdmin();
+  const parsed = stockMovementInput.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error);
+  const { type, note } = parsed.data;
+  const items = mergeMovementItems(parsed.data.items);
+  if (items.some((i) => i.quantity > MAX_MOVEMENT_QTY)) return { ok: false, message: "Sasia është shumë e madhe." };
+
+  const { data, error } = await supabase.rpc("admin_record_stock_movements", {
+    p_type: type,
+    p_items: items.map((i) => ({ variant_id: i.variantId, quantity: i.quantity })),
+    p_note: note || null,
+  });
+  if (error) {
+    console.error("[stock movements]", error.code, error.message);
+    return { ok: false, message: movementErrorMessage(error) };
+  }
+
+  const lines = Array.isArray(data) ? data.length : items.length;
+  const units = items.reduce((n, i) => n + i.quantity, 0);
+  const what = type === "out" ? "u shitën" : "hynë në dyqan";
+  return done(`U regjistrua: ${units} copë ${what} (${lines} ${lines === 1 ? "variant" : "variante"}). Stoku u përditësua.`);
 }
