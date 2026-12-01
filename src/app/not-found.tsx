@@ -6,7 +6,7 @@ export default function RootNotFound() {
       <p className="label text-stone-500">404</p>
       <h1 className="display mt-4 text-5xl">Faqja nuk u gjet</h1>
       <Link href="/" className="label link-underline mt-8">
-        Kthehu në ballinë
+        Kthehu në Faqen Kryesore
       </Link>
     </div>
   );
