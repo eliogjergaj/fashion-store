@@ -48,7 +48,7 @@ export function Footer() {
   return (
     <footer className="mt-24 bg-ink text-paper md:mt-32">
       <div className="mx-auto max-w-[1600px] px-5 pt-16 pb-10 md:px-8 md:pt-20">
-        <div className="grid gap-12 lg:grid-cols-[1.3fr_2fr]">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,2fr)]">
           <div className="max-w-md">
             <p className="display text-3xl tracking-[0.3em]">{siteConfig.name}</p>
             <p className="mt-4 text-sm leading-relaxed text-paper/70">

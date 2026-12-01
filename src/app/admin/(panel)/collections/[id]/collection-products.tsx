@@ -40,7 +40,7 @@ export function CollectionProducts({ collectionId, initial, products }: { collec
           {pending ? "Duke ruajtur…" : "Ruaj"}
         </Button>
       </div>
-      <ul className="grid gap-px bg-stone-100 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-px bg-stone-100 sm:grid-cols-2 lg:grid-cols-3">
         {shown.map((p) => {
           const on = selected.includes(p.id);
           return (

@@ -124,7 +124,7 @@ export function AdminShell({ email, children }: { email: string; children: React
   );
 
   return (
-    <div className="lg:grid lg:grid-cols-[240px_1fr]">
+    <div className="lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
       <aside className="sticky top-0 hidden h-dvh bg-ink text-paper lg:block">{nav}</aside>
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden">

@@ -35,7 +35,7 @@ export function PricingTable({ products, categories, brands }: { products: Row[]
   return (
     <div className="space-y-6">
       <Card title="Ulje në grup">
-        <div className="grid items-end gap-4 md:grid-cols-[1fr_1fr_140px_auto_auto]">
+        <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_140px_auto_auto]">
           <Field label="Aplikohet për">
             <SelectInput value={scope} onChange={(e) => setScope(e.target.value as typeof scope)}>
               <option value="selected">Produktet e zgjedhura ({selected.length})</option>
@@ -87,7 +87,7 @@ export function PricingTable({ products, categories, brands }: { products: Row[]
           </label>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[800px] text-sm">
+          <table className="table-stack w-full min-w-[800px] text-sm">
             <thead>
               <tr className="border-b border-stone-200 text-left text-xs text-stone-500">
                 <th className="w-10 px-4 py-3">
@@ -130,23 +130,23 @@ function PriceRow({ row, checked, onCheck }: { row: Row; checked: boolean; onChe
 
   return (
     <tr className={`border-b border-stone-100 ${dirty ? "bg-amber-50" : ""}`}>
-      <td className="px-4 py-2.5">
+      <td data-label="Zgjidh për ulje në grup" className="px-4 py-2.5">
         <input type="checkbox" className="size-4 accent-ink" checked={checked} onChange={(e) => onCheck(e.target.checked)} aria-label={`Zgjidh ${row.name}`} />
       </td>
-      <td className="px-4 py-2.5">
+      <td className="stack-main px-4 py-2.5">
         <p>{row.name}</p>
         <p className="text-xs text-stone-500">
           {row.sku} · {row.brand} · {row.category}
         </p>
       </td>
-      <td className="px-4 py-2.5">
+      <td data-label="Çmimi normal (€)" className="px-4 py-2.5">
         <input type="number" step="0.01" min={0} value={price} onChange={(e) => setPrice(e.target.value)} className="h-9 w-28 border border-stone-300 px-2 tabular-nums" aria-label="Çmimi normal" />
       </td>
-      <td className="px-4 py-2.5">
+      <td data-label="Çmimi promocional (€)" className="px-4 py-2.5">
         <input type="number" step="0.01" min={0} value={sale} placeholder="—" onChange={(e) => setSale(e.target.value)} className={`h-9 w-28 border px-2 tabular-nums ${invalid ? "border-sale" : "border-stone-300"}`} aria-label="Çmimi promocional" />
       </td>
-      <td className="px-4 py-2.5 text-sale tabular-nums">{pct ? `−${pct}%` : ""}</td>
-      <td className="px-4 py-2.5 text-right">
+      <td data-label="Ulja" className="px-4 py-2.5 text-sale tabular-nums">{pct ? `−${pct}%` : ""}</td>
+      <td className="stack-actions px-4 py-2.5 text-right">
         {dirty && (
           <Button size="sm" disabled={pending || invalid} onClick={() => run(() => updatePrice({ id: row.id, price, salePrice: sale }))}>
             Ruaj

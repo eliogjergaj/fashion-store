@@ -47,7 +47,7 @@ export function ProductsTable({ products, categories, brands, initialFlag, initi
 
   return (
     <div className="border border-stone-200 bg-paper">
-      <div className="grid gap-3 border-b border-stone-200 p-4 md:grid-cols-[2fr_1fr_1fr_1fr_1fr]">
+      <div className="grid grid-cols-1 gap-3 border-b border-stone-200 p-4 md:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))]">
         <label className="relative">
           <span className="sr-only">Kërko</span>
           <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-stone-400" />
@@ -82,7 +82,7 @@ export function ProductsTable({ products, categories, brands, initialFlag, initi
       </div>
 
       <div className="overflow-x-auto">
-        <table className={`w-full min-w-[900px] text-sm ${pending ? "opacity-70" : ""}`}>
+        <table className={`table-stack w-full min-w-[900px] text-sm ${pending ? "opacity-70" : ""}`}>
           <thead>
             <tr className="border-b border-stone-200 text-left text-xs text-stone-500">
               <th className="px-4 py-3 font-normal">Produkti</th>
@@ -98,7 +98,7 @@ export function ProductsTable({ products, categories, brands, initialFlag, initi
               const stock = totalStock(p);
               return (
                 <tr key={p.id} className="border-b border-stone-100 hover:bg-stone-50">
-                  <td className="px-4 py-3">
+                  <td className="stack-main px-4 py-3">
                     <div className="flex items-center gap-3">
                       <div className="relative h-14 w-11 shrink-0 overflow-hidden bg-stone-100">
                         {p.images[0] && <Image src={p.images[0].url} alt="" fill sizes="44px" className="object-cover" />}
@@ -113,7 +113,7 @@ export function ProductsTable({ products, categories, brands, initialFlag, initi
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-3 tabular-nums">
+                  <td data-label="Çmimi" className="px-4 py-3 tabular-nums">
                     {isOnSale(p) ? (
                       <>
                         <span className="text-sale">{formatPrice(p.salePrice!)}</span> <s className="text-xs text-stone-400">{formatPrice(p.price)}</s>
@@ -122,10 +122,10 @@ export function ProductsTable({ products, categories, brands, initialFlag, initi
                       formatPrice(p.price)
                     )}
                   </td>
-                  <td className={`px-4 py-3 tabular-nums ${stock === 0 && !p.isPreorder ? "text-sale" : stock <= p.lowStockThreshold ? "text-amber-700" : ""}`}>
+                  <td data-label="Stoku" className={`px-4 py-3 tabular-nums ${stock === 0 && !p.isPreorder ? "text-sale" : stock <= p.lowStockThreshold ? "text-amber-700" : ""}`}>
                     {p.isPreorder ? "Preorder" : stock}
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-label="Statusi" className="px-4 py-3">
                     <select
                       value={p.status}
                       onChange={(e) => run(() => setProductStatus({ id: p.id, status: e.target.value }))}
@@ -137,7 +137,7 @@ export function ProductsTable({ products, categories, brands, initialFlag, initi
                       <option value="archived">Arkivuar</option>
                     </select>
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-label="Etiketat" className="px-4 py-3">
                     <div className="flex gap-1">
                       {FLAG_FIELDS.map((f) => {
                         const on = Boolean(p[f.prop]);
@@ -156,7 +156,7 @@ export function ProductsTable({ products, categories, brands, initialFlag, initi
                       })}
                     </div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="stack-actions px-4 py-3">
                     <div className="flex justify-end gap-1">
                       <Link href={`/admin/products/${p.id}`} className="p-2 hover:bg-stone-100" aria-label={`Ndrysho ${p.name}`}>
                         <Pencil className="size-4" />

@@ -18,6 +18,7 @@ import { MovementForm, type MovementProduct } from "./movement-form";
 export const instant = false;
 
 const TYPES: MovementType[] = ["out", "in", "adjustment"];
+const rowsLabel = (n: number) => `${n} ${n === 1 ? "rresht" : "rreshta"}`;
 
 const badge: Record<MovementType, string> = {
   out: "bg-red-50 text-sale",
@@ -73,7 +74,7 @@ export default async function StockMovementsPage({ searchParams }: PageProps<"/a
           </ol>
         </div>
       ) : (
-        <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 gap-8 xl:grid-cols-2">
           <section aria-labelledby="new-movement">
             <h2 id="new-movement" className="mb-3 text-sm font-medium">
               Regjistro lëvizje të re
@@ -117,19 +118,19 @@ export default async function StockMovementsPage({ searchParams }: PageProps<"/a
               <div className="border border-stone-200 bg-paper p-4">
                 <p className="text-xs text-stone-500">Copë të shitura</p>
                 <p className="mt-1 text-2xl font-medium tabular-nums text-sale">{summary.soldUnits}</p>
-                <p className="text-[0.7rem] text-stone-500">{summary.sales} rreshta</p>
+                <p className="text-[0.7rem] text-stone-500">{rowsLabel(summary.sales)}</p>
               </div>
               <div className="border border-stone-200 bg-paper p-4">
                 <p className="text-xs text-stone-500">Copë që hynë</p>
                 <p className="mt-1 text-2xl font-medium tabular-nums text-emerald-800">{summary.receivedUnits}</p>
-                <p className="text-[0.7rem] text-stone-500">{summary.receipts} rreshta</p>
+                <p className="text-[0.7rem] text-stone-500">{rowsLabel(summary.receipts)}</p>
               </div>
               <div className="border border-stone-200 bg-paper p-4">
                 <p className="text-xs text-stone-500">Korrigjime</p>
                 <p className="mt-1 text-2xl font-medium tabular-nums">
                   {summary.adjustmentNet > 0 ? `+${summary.adjustmentNet}` : summary.adjustmentNet}
                 </p>
-                <p className="text-[0.7rem] text-stone-500">{summary.adjustments} rreshta</p>
+                <p className="text-[0.7rem] text-stone-500">{rowsLabel(summary.adjustments)}</p>
               </div>
             </div>
 
@@ -145,7 +146,7 @@ export default async function StockMovementsPage({ searchParams }: PageProps<"/a
                 </a>
               </div>
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[640px] text-sm">
+                <table className="table-stack w-full min-w-[640px] text-sm">
                   <thead>
                     <tr className="border-b border-stone-200 text-left text-xs text-stone-500">
                       <th className="px-3 py-2.5 font-normal">Ora</th>
@@ -158,11 +159,11 @@ export default async function StockMovementsPage({ searchParams }: PageProps<"/a
                   <tbody>
                     {movements.rows.map((m) => (
                       <tr key={m.id} className="border-b border-stone-100 align-top">
-                        <td className="px-3 py-2.5 whitespace-nowrap tabular-nums text-stone-500">{formatStoreDateTime(m.created_at).slice(11)}</td>
-                        <td className="px-3 py-2.5">
+                        <td data-label="Ora" className="px-3 py-2.5 whitespace-nowrap tabular-nums text-stone-500">{formatStoreDateTime(m.created_at).slice(11)}</td>
+                        <td data-label="Lloji" className="px-3 py-2.5">
                           <span className={`px-1.5 py-0.5 text-[0.7rem] whitespace-nowrap ${badge[m.movement_type]}`}>{MOVEMENT_LABELS[m.movement_type]}</span>
                         </td>
-                        <td className="px-3 py-2.5">
+                        <td className="stack-main px-3 py-2.5">
                           {m.product_id ? (
                             <Link href={`/admin/products/${m.product_id}`} className="hover:underline">
                               {m.product_name}
@@ -178,11 +179,13 @@ export default async function StockMovementsPage({ searchParams }: PageProps<"/a
                           {m.note && <p className="mt-0.5 text-xs text-stone-600">“{m.note}”</p>}
                           {m.created_by_email && <p className="mt-0.5 text-[0.7rem] text-stone-400">{m.created_by_email}</p>}
                         </td>
-                        <td className={`px-3 py-2.5 text-right font-medium tabular-nums whitespace-nowrap ${m.delta < 0 ? "text-sale" : "text-emerald-800"}`}>
+                        <td data-label="Sasia" className={`px-3 py-2.5 text-right font-medium tabular-nums whitespace-nowrap ${m.delta < 0 ? "text-sale" : "text-emerald-800"}`}>
                           {m.delta > 0 ? `+${m.delta}` : `−${-m.delta}`}
                         </td>
-                        <td className="px-3 py-2.5 text-right tabular-nums whitespace-nowrap text-stone-600">
-                          {m.stock_before} → <strong className="text-ink">{m.stock_after}</strong>
+                        <td data-label="Gjendja (para → pas)" className="px-3 py-2.5 text-right tabular-nums whitespace-nowrap text-stone-600">
+                          <span>
+                            {m.stock_before} → <strong className="text-ink">{m.stock_after}</strong>
+                          </span>
                         </td>
                       </tr>
                     ))}

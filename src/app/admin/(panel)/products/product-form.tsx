@@ -191,10 +191,10 @@ export function ProductForm({
   }, {});
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="grid gap-6 xl:grid-cols-[1fr_360px]" noValidate>
+    <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_360px]" noValidate>
       <div className="space-y-6">
         <Card title="Informacioni bazë">
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <Field label="Emri i produktit *" error={err("name")} className="md:col-span-2">
               <TextInput
                 {...register("name", {
@@ -347,7 +347,7 @@ export function ProductForm({
             <p className="text-sm text-stone-500">Asnjë variant. Çdo produkt ka nevojë për të paktën një variant (p.sh. “One Size”).</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[720px] text-sm">
+              <table className="table-stack w-full min-w-[720px] text-sm">
                 <thead>
                   <tr className="text-left text-xs text-stone-500">
                     <th className="pb-2 font-normal">Madhësia</th>
@@ -362,30 +362,30 @@ export function ProductForm({
                 <tbody>
                   {variants.fields.map((v, i) => (
                     <tr key={v.id} className="border-t border-stone-100 align-top">
-                      <td className="py-2 pr-2">
+                      <td data-label="Madhësia" className="py-2 pr-2">
                         <TextInput {...register(`variants.${i}.size`)} className="w-24 py-1.5 text-xs" aria-label="Madhësia" invalid={!!err(`variants.${i}.size`)} />
                         {err(`variants.${i}.size`) && <p className="mt-1 text-[0.65rem] text-sale">{err(`variants.${i}.size`)}</p>}
                       </td>
-                      <td className="py-2 pr-2">
+                      <td data-label="Ngjyra" className="py-2 pr-2">
                         <TextInput {...register(`variants.${i}.color`)} list="color-options" className="w-28 py-1.5 text-xs" aria-label="Ngjyra" />
                       </td>
-                      <td className="py-2 pr-2">
+                      <td data-label="HEX" className="py-2 pr-2">
                         <div className="flex items-center gap-1">
                           <span className="size-5 shrink-0 rounded-full border border-stone-300" style={{ backgroundColor: watch(`variants.${i}.colorHex`) || "transparent" }} />
                           <TextInput {...register(`variants.${i}.colorHex`)} placeholder="#000000" className="w-24 py-1.5 text-xs" aria-label="Kodi HEX" />
                         </div>
                       </td>
-                      <td className="py-2 pr-2">
+                      <td data-label="SKU e variantit" className="py-2 pr-2">
                         <TextInput {...register(`variants.${i}.sku`, { required: true })} className="w-48 py-1.5 text-xs uppercase" aria-label="SKU e variantit" invalid={!!err(`variants.${i}.sku`)} />
                         {err(`variants.${i}.sku`) && <p className="mt-1 text-[0.65rem] text-sale">{err(`variants.${i}.sku`)}</p>}
                       </td>
-                      <td className="py-2 pr-2">
+                      <td data-label="Stoku" className="py-2 pr-2">
                         <TextInput type="number" min={0} {...register(`variants.${i}.stock`)} className="w-20 py-1.5 text-xs" aria-label="Stoku" />
                       </td>
-                      <td className="py-2 pr-2 pt-3.5">
+                      <td data-label="Aktiv" className="py-2 pr-2 pt-3.5">
                         <input type="checkbox" {...register(`variants.${i}.isActive`)} className="size-4 accent-ink" aria-label="Aktiv" />
                       </td>
-                      <td className="py-2 text-right">
+                      <td className="stack-actions py-2 text-right">
                         <button type="button" onClick={() => variants.remove(i)} className="p-1.5 text-stone-400 hover:text-sale" aria-label="Fshi variantin">
                           <Trash2 className="size-4" />
                         </button>

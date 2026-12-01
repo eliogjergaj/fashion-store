@@ -44,7 +44,7 @@ export function CartPageClient() {
         {units} {units === 1 ? "artikull" : "artikuj"} për porosi
       </p>
 
-      <div className="mt-10 grid gap-12 lg:grid-cols-[1fr_400px] lg:gap-16">
+      <div className="mt-10 grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-16">
         <section aria-label="Artikujt në shportë">
           <div className="label hidden grid-cols-[1fr_auto] border-b border-stone-200 pb-3 text-stone-500 md:grid">
             <span>Produkti</span>

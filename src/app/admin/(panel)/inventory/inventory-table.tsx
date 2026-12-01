@@ -71,7 +71,7 @@ export function InventoryTable({ rows, initialFilter }: { rows: InventoryRow[]; 
         </Button>
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[760px] text-sm">
+        <table className="table-stack w-full min-w-[760px] text-sm">
           <thead>
             <tr className="border-b border-stone-200 text-left text-xs text-stone-500">
               <th className="px-4 py-3 font-normal">Produkti</th>
@@ -86,7 +86,7 @@ export function InventoryTable({ rows, initialFilter }: { rows: InventoryRow[]; 
               const dirty = edits[r.variantId] !== undefined && edits[r.variantId] !== r.stock;
               return (
                 <tr key={r.variantId} className={`border-b border-stone-100 ${dirty ? "bg-amber-50" : ""} ${r.isActive ? "" : "opacity-50"}`}>
-                  <td className="px-4 py-2.5">
+                  <td className="stack-main px-4 py-2.5">
                     <div className="flex items-center gap-3">
                       <div className="relative h-10 w-8 shrink-0 overflow-hidden bg-stone-100">{r.image && <Image src={r.image} alt="" fill sizes="32px" className="object-cover" />}</div>
                       <Link href={`/admin/products/${r.productId}`} className="hover:underline">
@@ -96,9 +96,9 @@ export function InventoryTable({ rows, initialFilter }: { rows: InventoryRow[]; 
                       {r.isPreorder && <span className="bg-ink px-1.5 py-0.5 text-[0.65rem] text-paper">Preorder</span>}
                     </div>
                   </td>
-                  <td className="px-4 py-2.5 text-stone-600">{[r.size, r.color].filter(Boolean).join(" · ") || "—"}</td>
-                  <td className="px-4 py-2.5 font-mono text-xs text-stone-500">{r.sku}</td>
-                  <td className="px-4 py-2.5">
+                  <td data-label="Varianti" className="px-4 py-2.5 text-stone-600">{[r.size, r.color].filter(Boolean).join(" · ") || "—"}</td>
+                  <td data-label="SKU" className="px-4 py-2.5 font-mono text-xs text-stone-500">{r.sku}</td>
+                  <td data-label="Stoku" className="px-4 py-2.5">
                     <div className="flex items-center gap-1">
                       <button className="flex size-8 items-center justify-center border border-stone-300 hover:bg-stone-100" onClick={() => set(r.variantId, v - 1)} aria-label="Ul stokun">
                         <Minus className="size-3" />

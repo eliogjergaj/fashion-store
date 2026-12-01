@@ -160,12 +160,12 @@ export function MovementForm({ products }: { products: MovementProduct[] }) {
               const err = problem(v);
               const after = n !== null && Number.isFinite(n) ? v.stock + (kind === "out" ? -n : n) : null;
               return (
-                <div key={v.id} className={`flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2.5 ${n !== null ? (err ? "bg-red-50" : "bg-amber-50") : ""} ${v.isActive ? "" : "opacity-60"}`}>
-                  <div className="min-w-0 flex-1">
+                <div key={v.id} className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-4 py-2.5 ${n !== null ? (err ? "bg-red-50" : "bg-amber-50") : ""} ${v.isActive ? "" : "opacity-60"}`}>
+                  <div className="min-w-0 basis-full sm:basis-auto sm:flex-1">
                     <p className="text-sm">{variantLabel(v)}</p>
-                    <p className="font-mono text-[0.7rem] text-stone-500">{v.sku}</p>
+                    <p className="font-mono text-[0.7rem] break-all text-stone-500">{v.sku}</p>
                   </div>
-                  <div className="w-24 text-right text-xs text-stone-500">
+                  <div className="text-xs text-stone-500 sm:w-24 sm:text-right">
                     Gjendja: <span className={`font-medium tabular-nums ${v.stock === 0 ? "text-sale" : "text-ink"}`}>{v.stock}</span>
                   </div>
                   <div className="flex items-center gap-2">

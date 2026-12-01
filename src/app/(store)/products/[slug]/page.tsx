@@ -105,7 +105,7 @@ async function ProductContent({ params }: PageProps<"/products/[slug]">) {
                 <p className="whitespace-pre-line">{product.description}</p>
               </Accordion>
               <Accordion title="Detajet">
-                <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5">
+                <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-1.5 break-words">
                   <dt className="text-stone-500">SKU</dt>
                   <dd>{product.sku}</dd>
                   {product.brand && (
@@ -206,7 +206,7 @@ function ProductJsonLd({ product }: { product: Product }) {
 
 function ProductSkeleton() {
   return (
-    <div className="mx-auto grid max-w-[1600px] animate-pulse gap-8 px-5 pt-8 md:px-8 lg:grid-cols-[1.25fr_1fr] lg:gap-16" aria-busy="true" aria-label="Duke ngarkuar produktin">
+    <div className="mx-auto grid max-w-[1600px] animate-pulse grid-cols-1 gap-8 px-5 pt-8 md:px-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-16" aria-busy="true" aria-label="Duke ngarkuar produktin">
       <div className="aspect-[3/4] bg-stone-100" />
       <div className="space-y-4 pt-4">
         <div className="h-3 w-24 bg-stone-100" />

@@ -74,7 +74,7 @@ export function EntityManager({
           <div key={group} className="border border-stone-200 bg-paper">
             {groupBy && <p className="border-b border-stone-200 px-4 py-2.5 text-xs font-medium tracking-wide uppercase">{groupLabels?.[group] ?? group}</p>}
             <div className="overflow-x-auto">
-              <table className={`w-full min-w-[640px] text-sm ${pending ? "opacity-70" : ""}`}>
+              <table className={`table-stack w-full min-w-[640px] text-sm ${pending ? "opacity-70" : ""}`}>
                 <thead>
                   <tr className="border-b border-stone-200 text-left text-xs text-stone-500">
                     {columns.map((c) => (
@@ -88,12 +88,12 @@ export function EntityManager({
                 <tbody>
                   {list.map((row) => (
                     <tr key={row.id} className="border-b border-stone-100 hover:bg-stone-50">
-                      {columns.map((c) => (
-                        <td key={c.key} className="px-4 py-2.5">
+                      {columns.map((c, ci) => (
+                        <td key={c.key} data-label={ci === 0 ? undefined : c.label} className={`px-4 py-2.5 ${ci === 0 ? "stack-main font-medium md:font-normal" : ""}`}>
                           <Cell value={row[c.key]} kind={c.kind} map={c.map} />
                         </td>
                       ))}
-                      <td className="px-4 py-2.5">
+                      <td className="stack-actions px-4 py-2.5">
                         <div className="flex items-center justify-end gap-1">
                           {rowLink && (
                             <Link href={`${rowLink.hrefPrefix}${row.id}`} className="mr-2 text-xs underline underline-offset-4">

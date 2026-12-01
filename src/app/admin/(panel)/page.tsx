@@ -48,7 +48,7 @@ export default async function AdminDashboard() {
         ))}
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card title="Stok i ulët" actions={<Link href="/admin/inventory?filter=low" className="text-xs underline underline-offset-4">Menaxho stokun</Link>}>
           {lowStockVariants.length === 0 ? (
             <p className="text-sm text-stone-500">Asnjë variant me stok të ulët.</p>

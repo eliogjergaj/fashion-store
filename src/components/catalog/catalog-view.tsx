@@ -64,7 +64,7 @@ export function CatalogView({
 
   return (
     <div className="mx-auto max-w-[1600px] px-5 md:px-8">
-      <div className="lg:grid lg:grid-cols-[240px_1fr] lg:gap-12 xl:grid-cols-[260px_1fr]">
+      <div className="lg:grid lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[260px_minmax(0,1fr)]">
         <aside className="hidden lg:block" aria-label="Filtrat">
           <div className="sticky top-36 max-h-[calc(100vh-10rem)] overflow-y-auto pr-2 pb-8">
             <p className="label mb-2 text-stone-500">Filtrat</p>

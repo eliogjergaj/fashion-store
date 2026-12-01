@@ -15,7 +15,7 @@ export default async function AttributesPage() {
   return (
     <>
       <PageHeader title="Madhësitë & ngjyrat" description="Listat që përdoren për gjenerimin e varianteve te produkti. Ndryshimet nuk prekin variantet ekzistuese." />
-      <div className="grid gap-10 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-10 xl:grid-cols-2">
         <section>
           <h2 className="mb-2 text-sm font-medium">Madhësitë</h2>
           <EntityManager

@@ -207,7 +207,7 @@ export default async function HomePage() {
 
       {/* How ordering works */}
       <section className="mx-auto max-w-[1600px] px-5 pt-20 md:px-8 md:pt-28" aria-labelledby="how">
-        <div className="grid gap-10 bg-sand-light px-6 py-12 md:grid-cols-[1fr_2fr] md:px-12 md:py-16">
+        <div className="grid grid-cols-1 gap-10 bg-sand-light px-6 py-12 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:px-12 md:py-16">
           <div>
             <p className="label mb-3 text-stone-500">Si funksionon</p>
             <h2 id="how" className="display text-3xl md:text-4xl">

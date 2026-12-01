@@ -123,3 +123,42 @@
     scroll-behavior: auto !important;
   }
 }
+
+/*
+ * Admin tables → stacked cards on phones (< 768px).
+ * Add `table-stack` to a <table> and `data-label="…"` to its cells: each row
+ * becomes a card, each labelled cell a "Label ……… value" line. The cell marked
+ * `stack-main` (product name etc.) is shown first, full width, without a label;
+ * `stack-actions` holds the buttons, right-aligned at the bottom.
+ * Unlayered on purpose, so it overrides the table's utility classes.
+ */
+@media (max-width: 767.98px) {
+  table.table-stack { min-width: 0; width: 100%; }
+  table.table-stack thead { display: none; }
+  table.table-stack tbody { display: block; }
+  table.table-stack tr { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.85rem 1rem; }
+  table.table-stack td {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+    min-width: 0;
+    padding: 0;
+    text-align: right;
+  }
+  table.table-stack td[data-label]::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    text-align: left;
+    font-size: 0.75rem;
+    color: var(--color-stone-500);
+  }
+  table.table-stack td[data-label] > :is(p, span[role="alert"]) { max-width: 100%; }
+  table.table-stack td :is(input:not([type="checkbox"]), select) { max-width: 11rem; }
+  table.table-stack td.stack-main { order: -1; display: block; text-align: left; padding-bottom: 0.25rem; }
+  table.table-stack td.stack-actions { justify-content: flex-end; }
+  table.table-stack td.stack-actions:not(:has(*)) { display: none; }
+  table.table-stack td[data-label]:empty { display: none; }
+  table.table-stack td[colspan] { display: block; text-align: center; padding: 2.5rem 0; }
+}
